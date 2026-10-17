@@ -8,8 +8,21 @@ local LEFT_MONITOR_RESOLUTIONS = {
 }
 
 local M = {}
+local listeners = {}
 local disabled_outputs = {}
 local portrait_rule
+
+-- Deliver resolved roles immediately, or wait until monitor detection finishes.
+-- The returned function unsubscribes the callback from future changes.
+function M.on_changed(callback)
+	listeners[callback] = true
+	if M.main and M.aux then
+		callback(M.main, M.aux)
+	end
+	return function()
+		listeners[callback] = nil
+	end
+end
 
 local function matches(monitor, text)
 	return text ~= "" and (monitor.description or ""):lower():find(text:lower(), 1, true) ~= nil
@@ -41,6 +54,7 @@ local function left_resolution(monitor)
 end
 
 local function set_roles(primary, secondary, portrait)
+	local old_main, old_aux = M.main, M.aux
 	M.main = primary.name
 	M.aux = secondary and secondary.name or M.main
 	hl.config({ cursor = { default_monitor = M.main } })
@@ -59,6 +73,12 @@ local function set_roles(primary, secondary, portrait)
 	end
 	if portrait then
 		portrait_rule = hl.workspace_rule({ workspace = "m[" .. M.aux .. "]", layout_opts = { direction = "up" } })
+	end
+
+	if M.main ~= old_main or M.aux ~= old_aux then
+		for callback in pairs(listeners) do
+			callback(M.main, M.aux)
+		end
 	end
 end
 
@@ -106,14 +126,14 @@ local function configure()
 	end
 	local portrait = primary == main and secondary ~= nil and secondary.name:match("^DP%-") ~= nil
 	local left = portrait and left_resolution(secondary)
-  local left_scale = left.width == 2560 and 1.25 or 1
+	local left_scale = left and left.width == 2560 and 1.25 or 1
 
 	hl.monitor({
 		output = primary.name,
 		disabled = false,
 		mode = primary == main and "2560x1440@165" or "preferred",
 		-- Rotation swaps width/height. Keep the bottoms of both screens aligned.
-		position = left and string.format("%dx%d", left.height / left_scale, (left.width - 1440) / left_scale) or "0x0",
+		position = left and string.format("%dx%d", left.height / left_scale, (left.width / left_scale - 1440)) or "0x0",
 		scale = 1,
 		transform = 0,
 	})
