@@ -91,17 +91,9 @@ in
           };
         };
 
-        # Extra static entries — Arch and Windows
+        # Extra static entries — Windows
         # NixOS generations are added automatically by the module
         extraEntries = ''
-          /+Arch
-            comment: Arch
-            comment: order-priority=20
-            protocol: linux
-            path: boot():/vmlinuz-linux
-            module_path: boot():/initramfs-linux.img
-            cmdline: root=UUID=9bf0c545-31a4-4d51-a50d-8541d8dbbf66 rw quiet loglevel=3
-
           /Windows
             comment: Windows Boot Manager
             comment: order-priority=20
