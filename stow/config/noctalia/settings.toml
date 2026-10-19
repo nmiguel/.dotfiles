@@ -1,6 +1,9 @@
 # Noctalia 5.1: DMS's layout and theme, using native widgets and services.
 # Every root-level TOML file is loaded; this is the curated configuration layer.
 
+[include]
+files = [ "$XDG_RUNTIME_DIR/hyprland-noctalia-monitor-roles.toml" ]
+
 [bar.default]
 enabled = false
 position = "top"
@@ -22,14 +25,10 @@ start = [ "session", "launcher", "cpu", "ram", "group:network" ]
 center = [ "taskbar" ]
 end = [ "tray", "weather", "notifications", "group:controls", "clock" ]
 
-[bar.default.monitor.DP-1]
-enabled = true
+# Connector matches and enabled states come from Hyprland's runtime include.
+[bar.default.monitor.main]
 
-[bar.default.monitor.DP-2]
-enabled = true
-
-[bar.default.monitor.DP-3]
-enabled = true
+[bar.default.monitor.aux]
 start = [ "cpu", "ram", "gpu" ]
 center = [ "media", "taskbar" ]
 end = [ "volume", "notifications", "clock" ]

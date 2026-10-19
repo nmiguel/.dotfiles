@@ -13,15 +13,12 @@ start = [ "session", "launcher", "cpu", "ram", "network_rx", "network_tx" ]
     scroll_down = "workspace-switch next"
     scroll_up = "workspace-switch prev"
 
-    [bar.default.monitor.DP-1]
-    end = [ "tray", "weather", "clipboard", "notifications", "clock" ]
-
-    [bar.default.monitor.DP-2]
+    [bar.default.monitor.main]
     background_opacity = 0.74999998323619366
     end = [ "tray", "weather", "clipboard", "notifications", "clock" ]
     start = [ "session", "launcher", "group:g1" ]
 
-        [[bar.default.monitor.DP-2.capsule_group]]
+        [[bar.default.monitor.main.capsule_group]]
         accordion = false
         accordion_direction = "end"
         enabled = true
@@ -31,11 +28,11 @@ start = [ "session", "launcher", "cpu", "ram", "network_rx", "network_tx" ]
         opacity = 0.5
         padding = 8.0
 
-    [bar.default.monitor.DP-3]
+    [bar.default.monitor.aux]
     background_opacity = 0.74999998323619366
     start = [ "group:g1" ]
 
-        [[bar.default.monitor.DP-3.capsule_group]]
+        [[bar.default.monitor.aux.capsule_group]]
         accordion = false
         accordion_direction = "end"
         enabled = true
