@@ -53,6 +53,8 @@ in
     };
     openrgb = {
       enable = true;
+      # All tower controllers support Direct; the Corsair RAM has no Static mode.
+      profileMode = "Direct";
     };
   };
 
