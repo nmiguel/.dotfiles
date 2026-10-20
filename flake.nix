@@ -50,12 +50,12 @@
         (_final: prev: {
           tmux = prev.tmux.overrideAttrs (
             finalAttrs: _previousAttrs: {
-              version = "3.8-rc3";
+              version = "3.8";
               src = prev.fetchFromGitHub {
                 owner = "tmux";
                 repo = "tmux";
                 tag = finalAttrs.version;
-                hash = "sha256-dWUD62onx4cSwngtZTlF9pggA/9Z/Vmn77nD53luld0=";
+                hash = "sha256-pv2wlr3coo+E0pfpb58giJJQn9PGgMFqtVA6nk+9JdE=";
               };
             }
           );
