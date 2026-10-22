@@ -29,4 +29,6 @@
   home.username = "nomig";
   home.homeDirectory = "/home/nomig";
   home.stateVersion = "25.11";
+  home.sessionVariables.GTK_IM_MODULE = "simple";
+
 }
