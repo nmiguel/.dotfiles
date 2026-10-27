@@ -57,7 +57,7 @@ hidden_tabs = [ "monitor", "power", "network" ]
 [lockscreen_widgets]
 enabled = false
 schema_version = 2
-widget_order = [ "lockscreen-login-box@DP-3", "lockscreen-login-box@DP-2" ]
+widget_order = [ "lockscreen-login-box@FALLBACK", "lockscreen-login-box@DP-3", "lockscreen-login-box@DP-2" ]
 
     [lockscreen_widgets.grid]
     cell_size = 16
@@ -67,11 +67,11 @@ widget_order = [ "lockscreen-login-box@DP-3", "lockscreen-login-box@DP-2" ]
     [lockscreen_widgets.widget."lockscreen-login-box@DP-2"]
     box_height = 196.0
     box_width = 810.0
-    cx = 1280.0
-    cy = 1258.0
+    cx = 576.0
+    cy = 1789.1556396484375
     output = "DP-2"
-    placement_height = 1440.0
-    placement_width = 2560.0
+    placement_height = 2048.0
+    placement_width = 1152.0
     rotation = 0.0
     type = "login_box"
 
@@ -87,6 +87,7 @@ widget_order = [ "lockscreen-login-box@DP-3", "lockscreen-login-box@DP-2" ]
         show_keyboard_layout = true
         show_login_button = true
         show_media = true
+        show_password_reveal = true
         show_session_buttons = true
         show_unlock_hint = true
         show_weather = true
@@ -94,11 +95,11 @@ widget_order = [ "lockscreen-login-box@DP-3", "lockscreen-login-box@DP-2" ]
     [lockscreen_widgets.widget."lockscreen-login-box@DP-3"]
     box_height = 196.0
     box_width = 810.0
-    cx = 576.0
-    cy = 1853.8670654296875
+    cx = 1280.0
+    cy = 1303.500244140625
     output = "DP-3"
-    placement_height = 2048.0
-    placement_width = 1152.0
+    placement_height = 1440.0
+    placement_width = 2560.0
     rotation = 0.0
     type = "login_box"
 
@@ -114,6 +115,35 @@ widget_order = [ "lockscreen-login-box@DP-3", "lockscreen-login-box@DP-2" ]
         show_keyboard_layout = true
         show_login_button = true
         show_media = true
+        show_password_reveal = true
+        show_session_buttons = true
+        show_unlock_hint = true
+        show_weather = true
+
+    [lockscreen_widgets.widget."lockscreen-login-box@FALLBACK"]
+    box_height = 196.0
+    box_width = 810.0
+    cx = 960.0
+    cy = 898.0
+    output = "FALLBACK"
+    placement_height = 1080.0
+    placement_width = 1920.0
+    rotation = 0.0
+    type = "login_box"
+
+        [lockscreen_widgets.widget."lockscreen-login-box@FALLBACK".settings]
+        background_color = "surface_variant"
+        background_opacity = 0.88
+        background_radius = 12.0
+        center_password_text = false
+        input_opacity = 1.0
+        input_radius = 6.0
+        layout = "regular"
+        show_caps_lock = true
+        show_keyboard_layout = true
+        show_login_button = true
+        show_media = true
+        show_password_reveal = true
         show_session_buttons = true
         show_unlock_hint = true
         show_weather = true
@@ -131,7 +161,9 @@ font_family = "Noto Sans"
 
     [shell.launcher]
     categories = true
+    category_icons_only = true
     fetch_exchange_rates = false
+    layout = "simple"
     pinned = [ "firefox", "1password", "steam", "ghostty" ]
 
         [shell.launcher.providers.emoji]
@@ -233,4 +265,5 @@ workspace_group_capsule = false
 workspace_label_placement = "centered"
 
 [widget.tray]
+hidden = [ "easyeffects" ]
 icon_color = "primary"

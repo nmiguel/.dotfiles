@@ -37,6 +37,7 @@ in
           fastfetch
           fd
           file
+          foliate
           fzf # A command-line fuzzy finder
           stdenv.cc
           gh

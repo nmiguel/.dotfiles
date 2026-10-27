@@ -261,6 +261,7 @@ apply_tag("pop-up", {
 		title = "^(Rename) .*$",
 		class = "^thunar$",
 	},
+	{ class = "^(qalculate-gtk)$" },
 })
 
 tagged_rule("pop-up", {
