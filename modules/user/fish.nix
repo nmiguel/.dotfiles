@@ -46,7 +46,7 @@ in
         wiztree = "sudo ncdu / --exclude " + (if isDarwin then "/Volumes" else "/mnt");
         nx-switch =
           if isDarwin then
-            "home-manager switch --flake .#(hostname -s)"
+            "sudo darwin-rebuild switch --flake .#(hostname -s)"
           else
             "sudo nixos-rebuild switch --flake .#(hostname)";
         hlexec = {

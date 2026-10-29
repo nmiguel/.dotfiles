@@ -1,7 +1,10 @@
-# Standalone Home Manager configuration for nomig on the macOS host `magician`.
-{ pkgs, ... }:
+# Home Manager configuration activated by nix-darwin on `magician`.
+{ pkgs, lib, ... }:
 {
-  imports = [ ../../modules/user ];
+  imports = [
+    ../../modules/user
+    ./shortcuts.nix
+  ];
 
   userSettings = {
     dotfiles = {
@@ -11,9 +14,10 @@
         "btop"
         "fastfetch"
         "lazygit"
-        "nix"
         "nvim"
       ];
+      # Do not deploy the legacy Linux/WSL shell startup files or .face on macOS.
+      homeEntries = [ ];
     };
 
     tmux.enable = true;
@@ -21,37 +25,41 @@
     packages.cli.enable = true;
 
     dev.enabled = true;
+    vcs.email = "nuno.ramos@usawacare.com";
   };
 
-  # Home Manager copies supported native app bundles into
-  # ~/Applications/Home Manager Apps without managing macOS itself.
+  programs.tmux.shell = lib.getExe pkgs.fish;
+  programs.ghostty.settings = {
+    macos-option-as-alt = "left";
+    window-decoration = lib.mkForce "auto";
+  };
+
+  # Reset inherited helpers before using Keychain; never fall back to plaintext
+  # credential storage. Keep gh's existing GitHub integration.
+  programs.git.settings.credential = {
+    helper = lib.mkForce [
+      ""
+      "osxkeychain"
+    ];
+    "https://github.com".helper = lib.mkForce [
+      ""
+      "!${lib.getExe pkgs.gh} auth git-credential"
+    ];
+  };
+
+  # Copy the remaining Nix-managed native bundles for Spotlight discovery.
+  # Core GUI apps in apps.nix are installed only through Homebrew.
   targets.darwin.copyApps.enable = true;
 
   home.packages = with pkgs; [
     _1password-cli
-    _1password-gui
-    firefox
-    google-chrome
     kitty
     localsend
     mpv
     pear-desktop # YouTube Music
-    qalculate-gtk
-
-    fira-sans
-    inter
-    noto-fonts
-    source-sans
-    source-serif
-    nerd-fonts.caskaydia-mono
-    nerd-fonts.commit-mono
-    nerd-fonts.fira-mono
-    nerd-fonts.jetbrains-mono
   ];
 
   home.username = "nomig";
   home.homeDirectory = "/Users/nomig";
   home.stateVersion = "25.11";
-
-  programs.home-manager.enable = true;
 }

@@ -37,7 +37,6 @@ in
           fastfetch
           fd
           file
-          foliate
           fzf # A command-line fuzzy finder
           stdenv.cc
           gh
@@ -66,6 +65,7 @@ in
         ]
         ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [
           ethtool
+          foliate # Preserve the Linux reader without pulling GTK/WebKit into macOS.
           pciutils
           usbutils # lsusb
         ];

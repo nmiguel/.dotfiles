@@ -44,6 +44,9 @@ let
       if type == "directory" then map (child: "${name}/${child}") (filesIn path) else [ name ]
     ) (builtins.attrNames (builtins.readDir dir));
 
+  availableHomeEntries = filesIn homeDir;
+  selectedHomeEntries = if cfg.homeEntries == null then availableHomeEntries else cfg.homeEntries;
+
   # Selected entries under stow/config become matching ~/.config/<name> links.
   configEntries = builtins.listToAttrs (
     map (name: {
@@ -61,7 +64,7 @@ let
         source = config.lib.file.mkOutOfStoreSymlink "${cfg.repoRoot}/stow/home/${name}";
         force = name == ".claude/settings.json";
       };
-    }) (filesIn homeDir)
+    }) selectedHomeEntries
   );
 in
 {
@@ -82,6 +85,12 @@ in
       type = lib.types.nullOr (lib.types.listOf (lib.types.enum availableEntries));
       default = null;
       description = "Dotfile entries to link, or all tracked entries when null.";
+    };
+
+    homeEntries = lib.mkOption {
+      type = lib.types.nullOr (lib.types.listOf (lib.types.enum availableHomeEntries));
+      default = null;
+      description = "Files under stow/home to link, or all tracked files when null.";
     };
   };
 

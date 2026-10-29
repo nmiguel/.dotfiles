@@ -1,11 +1,16 @@
 {
-  description = "NixOS and Home Manager configurations";
+  description = "NixOS, nix-darwin, and Home Manager configurations";
 
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
 
     home-manager = {
       url = "github:nix-community/home-manager";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
+    nix-darwin = {
+      url = "github:nix-darwin/nix-darwin/master";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -41,6 +46,7 @@
       self,
       nixpkgs,
       home-manager,
+      nix-darwin,
       ...
     }@inputs:
     let
@@ -105,17 +111,20 @@
         modules = [ ./hosts/hermit/home.nix ];
       };
 
-      # Standalone Home Manager configuration for an Apple Silicon Mac. Apply with:
-      #   nix run home-manager -- switch --flake .#magician -b backup   # first time
-      #   home-manager switch --flake .#magician              # thereafter
-      homeConfigurations.magician = home-manager.lib.homeManagerConfiguration {
-        pkgs = import nixpkgs {
-          system = darwinSystem;
-          config.allowUnfree = true;
-          overlays = overlaysFor darwinSystem;
-        };
-        extraSpecialArgs = { inherit inputs; };
-        modules = [ ./hosts/magician/home.nix ];
+      # Apple Silicon work laptop. Home Manager is activated by nix-darwin:
+      #   sudo darwin-rebuild switch --flake .#magician
+      darwinConfigurations.magician = nix-darwin.lib.darwinSystem {
+        specialArgs = { inherit inputs; };
+        modules = [
+          ./hosts/magician
+
+          {
+            nixpkgs.hostPlatform = darwinSystem;
+            nixpkgs.overlays = overlaysFor darwinSystem;
+          }
+
+          home-manager.darwinModules.home-manager
+        ];
       };
     };
 }
