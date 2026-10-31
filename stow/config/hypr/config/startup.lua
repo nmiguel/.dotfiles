@@ -16,8 +16,15 @@ local UTILITIES = {
 }
 
 local MAIN_APPS = {
-	{ cmd = vars.terminal, opts = { workspace = "1", monitor = "monitor_main" } },
-	{ cmd = vars.browser, opts = { workspace = "2", monitor = "monitor_aux" } },
+	{
+		name = "startup-ghostty",
+		match = { class = "^(com\\.mitchellh\\.ghostty)$" },
+		workspace = "1",
+		monitor = "monitor_main",
+		command = vars.terminal,
+		silent = false,
+	},
+	{ command = vars.browser, workspace = "2", monitor = "monitor_aux" },
 }
 
 local ROUTED_APPS = {
@@ -59,14 +66,15 @@ local ROUTED_APPS = {
 local RULE_TIMEOUT = 30000
 
 local function launch_routed(app)
+	local workspace = app.workspace .. (app.silent == false and "" or " silent")
 	local rule = hl.window_rule({
 		name = app.name,
 		match = app.match,
-		workspace = app.workspace .. " silent",
+		workspace = workspace,
 		monitor = vars[app.monitor],
 	})
 	hl.exec_cmd(app.command, {
-		workspace = app.workspace .. " silent",
+		workspace = workspace,
 		monitor = vars[app.monitor],
 	})
 	hl.timer(function()
@@ -82,7 +90,11 @@ hl.on("hyprland.start", function()
 	end
 
 	for _, app in ipairs(MAIN_APPS) do
-		hl.exec_cmd(app.cmd, { workspace = app.opts.workspace, monitor = vars[app.opts.monitor] })
+		if app.match then
+			launch_routed(app)
+		else
+			hl.exec_cmd(app.command, { workspace = app.workspace, monitor = vars[app.monitor] })
+		end
 	end
 	for _, app in ipairs(ROUTED_APPS) do
 		if app.delay then
