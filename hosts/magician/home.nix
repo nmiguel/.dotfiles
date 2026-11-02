@@ -1,5 +1,10 @@
 # Home Manager configuration activated by nix-darwin on `magician`.
-{ pkgs, lib, ... }:
+{
+  pkgs,
+  lib,
+  osConfig,
+  ...
+}:
 {
   imports = [
     ../../modules/user
@@ -9,7 +14,7 @@
   userSettings = {
     dotfiles = {
       enable = true;
-      repoRoot = "/Users/nomig/projects/personal/.dotfiles";
+      repoRoot = "/Users/nuno/projects/personal/.dotfiles";
       entries = [
         "btop"
         "fastfetch"
@@ -28,8 +33,33 @@
     vcs.email = "nuno.ramos@usawacare.com";
   };
 
+  # Native Rust builds outside nix develop (including blink.cmp) still need
+  # Nix's deployment target and libiconv, which is separate from its Apple SDK.
+  programs.cargo = {
+    enable = true;
+    settings = {
+      env.MACOSX_DEPLOYMENT_TARGET = pkgs.stdenv.hostPlatform.darwinMinVersion;
+      target.aarch64-apple-darwin = {
+        linker = "${pkgs.stdenv.cc}/bin/cc";
+        # Cargo merges this with project flags, preserving Blink's dynamic_lookup.
+        rustflags = [ "-Lnative=${lib.getLib pkgs.libiconv}/lib" ];
+      };
+    };
+  };
+
   programs.tmux.shell = lib.getExe pkgs.fish;
   programs.ghostty.settings = {
+    # tmux inherits Nix's initialization flags from its server, but takes PATH
+    # from the client for new sessions. Set up the GUI client's environment too,
+    # otherwise Fish skips initialization while inheriting macOS's minimal PATH.
+    command = lib.mkForce (
+      toString (
+        pkgs.writeShellScript "ghostty-tmux" ''
+          . ${osConfig.system.build.setEnvironment}
+          exec ${lib.getExe pkgs.tmux} "$@"
+        ''
+      )
+    );
     macos-option-as-alt = "left";
     window-decoration = lib.mkForce "auto";
   };
@@ -57,9 +87,12 @@
     localsend
     mpv
     pear-desktop # YouTube Music
+    just
+    doppler
+    gnupg
   ];
 
-  home.username = "nomig";
-  home.homeDirectory = "/Users/nomig";
+  home.username = "nuno";
+  home.homeDirectory = "/Users/nuno";
   home.stateVersion = "25.11";
 }

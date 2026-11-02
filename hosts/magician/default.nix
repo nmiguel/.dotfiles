@@ -16,6 +16,6 @@
       # The shared Fish module also accepts Tower's Linux runtime libraries.
       graphicalRuntimeLibraries = [ ];
     };
-    users.nomig = import ./home.nix;
+    users.nuno = import ./home.nix;
   };
 }

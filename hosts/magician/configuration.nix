@@ -1,6 +1,6 @@
 { pkgs, ... }:
 {
-  system.primaryUser = "nomig";
+  system.primaryUser = "nuno";
   system.stateVersion = 6;
 
   networking = {
@@ -15,7 +15,7 @@
 
   # Reuse the existing account without managing its UID, groups, or lifecycle.
   # Do not add the macOS administrator to users.knownUsers.
-  users.users.nomig.home = "/Users/nomig";
+  users.users.nuno.home = "/Users/nuno";
 
   nixpkgs.config.allowUnfree = true;
   nix.settings.experimental-features = [

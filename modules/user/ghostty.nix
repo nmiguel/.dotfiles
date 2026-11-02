@@ -13,8 +13,8 @@
       enable = true;
       package = if pkgs.stdenv.hostPlatform.isDarwin then null else pkgs.ghostty;
       settings = {
-        command = "tmux";
-        font-family = "CommitMono";
+        command = lib.getExe pkgs.tmux;
+        font-family = "CommitMono Nerd Font Mono";
         font-feature = "liga=1";
         font-size = 16;
         adjust-underline-thickness = 1;
@@ -27,7 +27,7 @@
         link-url = true;
         link-previews = true;
         confirm-close-surface = false;
-        shell-integration = "fish";
+        shell-integration = "detect";
         window-decoration = "none";
         theme = "TokyoNight Moon";
         cursor-color = "#abb2bf";
@@ -35,7 +35,7 @@
         selection-foreground = "#abb2bf";
         background = "#131a21";
         foreground = "#e0e0e0";
-        background-opacity = 0.75;
+        background-opacity = 0.95;
         clipboard-read = "allow";
         clipboard-write = "allow";
         copy-on-select = "clipboard";

@@ -1,6 +1,28 @@
 { ... }:
+let
+  usKeyboardLayout = {
+    InputSourceKind = "Keyboard Layout";
+    "KeyboardLayout ID" = 0;
+    "KeyboardLayout Name" = "U.S.";
+  };
+in
 {
   system.defaults = {
+    # Manage the user's input source, not the macOS display language or locale.
+    # Log out/in after activation so the input-source service reloads its cache.
+    CustomUserPreferences."com.apple.HIToolbox" = {
+      AppleEnabledInputSources = [
+        usKeyboardLayout
+        {
+          "Bundle ID" = "com.apple.CharacterPaletteIM";
+          InputSourceKind = "Non Keyboard Input Method";
+        }
+      ];
+      AppleSelectedInputSources = [ usKeyboardLayout ];
+      AppleInputSourceHistory = [ usKeyboardLayout ];
+      AppleCurrentKeyboardLayoutInputSourceID = "com.apple.keylayout.US";
+    };
+
     NSGlobalDomain = {
       # Approximate Tower's 200 ms delay and fast repeat; macOS uses its own scale.
       InitialKeyRepeat = 13;
