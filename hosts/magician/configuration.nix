@@ -48,6 +48,6 @@
     nerd-fonts.jetbrains-mono
   ];
 
-  # Native window management, power management, FileVault, and OS updates remain
-  # under macOS control. Personal sync/VPN and gaming services are not enabled.
+  # AeroSpace manages windows without weakening SIP. Power management, FileVault,
+  # and OS updates remain native; personal sync/VPN and gaming stay disabled.
 }

@@ -59,7 +59,14 @@ in
     dock = {
       autohide = true;
       show-recents = false;
+      mru-spaces = false;
+      expose-group-apps = true;
     };
+
+    # Keep native fullscreen independent too. AeroSpace's global workspace pool
+    # is separate from these native Spaces; use one native desktop per display.
+    # Changing this preference requires logging out and back in.
+    spaces.spans-displays = false;
 
     menuExtraClock = {
       Show24Hour = true;
@@ -73,7 +80,7 @@ in
       askForPasswordDelay = 0;
     };
 
-    # Deliberately leave appearance, trackpad, screenshots, and window management
-    # preferences unchanged. The native screenshot shortcut lives in shortcuts.nix.
+    # Leave appearance and trackpad preferences unchanged. The native screenshot
+    # shortcut lives in shortcuts.nix; input/window bindings live in input-bindings.nix.
   };
 }

@@ -39,8 +39,8 @@ Run only the command for the current machine.
 ## Magician (macOS)
 
 Magician uses nix-darwin with integrated Home Manager, not a standalone Home
-Manager profile. It expects an Apple Silicon Mac, the existing `nomig` account,
-and this checkout at `/Users/nomig/projects/personal/.dotfiles`.
+Manager profile. It expects an Apple Silicon Mac, the existing `nuno` account,
+and this checkout at `/Users/nuno/projects/personal/.dotfiles`.
 
 Before the first switch:
 
@@ -93,22 +93,129 @@ before manually removing obsolete packages or profile entries.
   complete any app-management/privacy prompts in the graphical session.
 - Verify FileVault/recovery, a short idle-lock interval, and normal security/app
   updates. No encryption, SIP, Gatekeeper, or sleep settings are weakened.
+- Open Karabiner-Elements and complete its background-service, input-monitoring,
+  Accessibility and virtual-keyboard/DriverKit approval prompts as requested.
+  A managed work Mac may require IT approval. Select the **Magician** profile if
+  needed. Open AeroSpace and grant Accessibility permission; if its initial
+  launch exits before approval, reopen it afterward. Permissions are not granted
+  automatically, and SIP remains enabled.
 - The Dock auto-hides; its process remains enabled for native desktop features.
-  Appearance, trackpad, window management, and screenshot capture preferences are
-  left unchanged. **Command+Shift+S** replaces Command+Shift+5 for the native
-  screenshot/recording toolbar, taking precedence over application shortcuts such
-  as Save As. All other symbolic shortcuts are preserved.
-- Core GUI apps (Ghostty, Firefox, Chrome, 1Password) belong to Homebrew. Other
+  Appearance and trackpad preferences remain unchanged. Native Spaces stay
+  independent per display, with automatic rearrangement disabled. Use **one
+  native desktop per display**, and AeroSpace's ten workspaces for daily use.
+  Arrange displays so each has an exposed bottom-left or bottom-right corner
+  where AeroSpace can park inactive windows without exposing them on another
+  display. Grouping windows by application improves Mission Control's overview.
+- **Command+Shift+S** still opens the native screenshot/recording toolbar.
+  Karabiner translates that physical shortcut to an internal chord, so
+  **Control+Shift+S** can mean Save As in applications. System Settings shows the
+  internal screenshot chord (Control+Option+Command+Shift+S). All other symbolic
+  shortcuts are preserved.
+- Core GUI apps (Ghostty, Firefox, Chrome, 1Password, AeroSpace, Karabiner-Elements)
+  belong to Homebrew. Other
   Nix-managed app bundles remain in `~/Applications/Home Manager Apps`. Remove any
   old duplicate bundles only after checking which installation owns them.
+
+### Window management and Linux-style input
+
+Bindings live in `hosts/magician/input-bindings.nix`, deployed by
+`hosts/magician/window-management.nix`. Home Manager owns AeroSpace's single
+login agent; leave AeroSpace's own **Start at login** disabled. Karabiner uses
+its installer-provided services. Neither application requires disabling SIP.
+
+| Shortcut                | Action                                                       |
+| ----------------------- | ------------------------------------------------------------ |
+| Command+1…9 / Command+0 | Select global workspace 1…9 / 10                             |
+| Command+Control+1…9 / 0 | Send window to that workspace, without following             |
+| Command+H/J/K/L         | Focus left/down/up/right, including across displays          |
+| Command+Control+H/J/K/L | Move window left/down/up/right, including across displays    |
+| Command+M               | Move current workspace to the next monitor; focus follows    |
+| Command+Control+M       | Send window to the next monitor, without following           |
+| Command+Shift+M         | Focus next monitor                                           |
+| Command+F               | Toggle AeroSpace fullscreen (does not create a native Space) |
+| Command+Shift+Space     | Toggle floating; **Command+V is not a WM shortcut**          |
+| Command+;               | Balance tile sizes                                           |
+| Command+Enter / B / E   | Open Ghostty / Firefox / Finder                              |
+| Command+Backspace       | Close focused window                                         |
+| Command+Control+R       | Reload AeroSpace configuration                               |
+
+The ten workspaces are shared across monitors, with no forced monitor
+assignments. For example, monitor 1 can show workspace 1 while monitor 2 shows
+workspace 5. Selecting workspace 5 focuses its current monitor; Command+M moves
+the workspace itself to another monitor. Native Mission Control Spaces are
+separate from AeroSpace workspaces.
+
+Physical WM shortcuts are translated into private internal chords before
+AeroSpace handles them. This allows **Command+L** to focus right while
+**Control+L** still becomes the browser's native Command+L address-bar shortcut.
+Do not add direct Command-letter AeroSpace bindings that collide with translated
+application shortcuts.
+
+- **Control+V** pastes everywhere, including terminals. Control+Shift+V also
+  pastes. In terminals, **Control+Alt+V** sends raw Control+V for Vim visual block
+  or quoted insert, and **Control+Shift+C** copies.
+- Outside terminals, Control+A/B/C/F/G/I/L/N/O/P/Q/R/S/T/U/W/X/Z (and their Shift
+  variants) become the corresponding native Command shortcuts. Menus continue
+  to display the native Command labels. Terminal Control+C, Control+A,
+  Control+R, Control+Z, etc. are deliberately preserved for shell/editor use.
+- **Control+Backspace** deletes the preceding word: native Option+Backspace in
+  GUI apps, left-Option+Backspace in terminals. Left Option still serves tmux;
+  right Option remains available for native macOS accents.
+
+#### Portuguese Compose sequences
+
+Keep the **U.S.** input source. Press and release **Caps Lock** as Compose, then
+type the accent and letter separately (do not hold Caps Lock):
+
+| Sequence         | Examples  |
+| ---------------- | --------- |
+| Caps, `'`, vowel | á é í ó ú |
+| Caps, `~`, a/o   | ã õ       |
+| Caps, `^`, a/e/o | â ê ô     |
+| Caps, `` ` ``, a | à         |
+| Caps, `,`, c     | ç         |
+| Caps, `"`, vowel | ü, etc.   |
+
+Shift the final letter for uppercase, e.g. Caps, `~`, Shift+A → **Ã**, or Caps,
+`,`, Shift+C → **Ç**. On U.S. keys, `~` is Shift+backtick and `^` is Shift+6.
+This is a small Portuguese-focused Compose layer backed by native macOS dead
+keys, not the entire Linux Compose database. Escape cancels composition; an
+unsupported prefix passes the next key through. The initial prefix and cedilla
+prefix time out after two seconds of inactivity. Caps Lock no longer toggles
+capitalization. Ordinary quotes and punctuation remain unchanged without Caps.
+
+#### Input configuration ownership and recovery
+
+Karabiner needs a **regular, user-owned** `~/.config/karabiner/karabiner.json`
+to notice updates reliably. Activation writes it atomically, saving a differing
+previous file as `karabiner.json.backup.XXXXXX`. GUI changes are backed up and
+replaced on the next rebuild; edit the Nix definitions instead. Other Karabiner
+files are left alone. AeroSpace configuration is managed at
+`~/.config/aerospace/aerospace.toml`.
+
+If shortcuts malfunction, quit **both** AeroSpace and Karabiner from their menu
+bars to restore native application shortcuts. AeroSpace's launch agent does not
+immediately respawn an explicitly quit app. Reopen the apps to resume. Restore
+the native screenshot shortcut through System Settings if removing Karabiner.
+Removing Nix declarations alone does not reset macOS preferences or uninstall
+Homebrew apps because cleanup is disabled.
+
+Run the generated-rule checks without installing or activating applications:
+
+```sh
+python3 scripts/test-magician-input.py
+```
 
 ### Verification and recovery
 
 Check Spotlight app discovery, CommitMono, Fish/tmux, left-Option tmux bindings,
 clipboard integration, Touch ID for `sudo` inside tmux, Git/Jujutsu work identity,
 Keychain/GitHub authentication, the screenshot shortcut, and sleep/wake behavior.
-Right Option remains available for native accented-character input. Caps Lock is
-not remapped; personal sync/VPN and gaming services are not enabled.
+Also test all ten workspace shortcuts, different visible workspaces on two
+monitors, sending a window/workspace to the other monitor, Ctrl+V versus Cmd+V,
+Ctrl+Backspace, terminal Ctrl+C/tmux keys, and **á À â ã õ ç Ç** in a browser and
+Ghostty. Check docking/undocking and native fullscreen on one display while the
+other remains usable. Personal sync/VPN and gaming services are not enabled.
 
 Use `darwin-rebuild --help` for generation/rollback commands. An older Nix
 generation does **not** undo every macOS preference or restore Homebrew app

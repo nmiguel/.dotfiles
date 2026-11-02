@@ -9,6 +9,7 @@
   imports = [
     ../../modules/user
     ./shortcuts.nix
+    ./window-management.nix
   ];
 
   userSettings = {

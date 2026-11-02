@@ -1,7 +1,9 @@
 { lib, ... }:
 let
+  bindings = import ./input-bindings.nix { inherit lib; };
   # Native "Screenshot and recording options" (normally Command+Shift+5).
-  # Parameters are the unmodified character, macOS S keycode, and Cmd|Shift mask.
+  # Karabiner sends physical Cmd+Shift+S through the private WM chord so a
+  # translated Ctrl+Shift+S remains available to apps as Save As.
   screenshotShortcut = ''
     <dict>
       <key>enabled</key><true/>
@@ -12,7 +14,7 @@ let
         <array>
           <integer>115</integer>
           <integer>1</integer>
-          <integer>1179648</integer>
+          <integer>${toString bindings.screenshotModifiers}</integer>
         </array>
       </dict>
     </dict>
@@ -20,7 +22,7 @@ let
 in
 {
   home.activation.screenshotShortcut = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-    # Match Tower's Super+Shift+S without installing a global hotkey service.
+    # Match Tower's physical Super+Shift+S through Karabiner's private chord.
     # Merge only entry 184; writing AppleSymbolicHotKeys through CustomUserPreferences
     # would replace the whole dictionary and discard unrelated keyboard shortcuts.
     run /usr/bin/defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys \
