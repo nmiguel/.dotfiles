@@ -66,6 +66,7 @@ let
     {
       backspace = "delete_or_backspace";
       enter = "return_or_enter";
+      space = "spacebar";
     }
     .${key} or key;
   from = key: modifiers: {
@@ -87,6 +88,60 @@ let
         key_code = keyCode binding.key;
         modifiers = binding.outputModifiers;
       }
+    ];
+  builtInKeyboard = {
+    type = "device_if";
+    identifiers = [ { is_built_in_keyboard = true; } ];
+  };
+  builtInModifier =
+    source: target:
+    (basic source [ ] [ { key_code = target; } ])
+    // {
+      from = {
+        key_code = source;
+        modifiers.optional = [ "any" ];
+      };
+      conditions = [ builtInKeyboard ];
+    };
+  fnSeenVariable = "magician_builtin_fn_seen";
+  builtInModifierRules =
+    lib.mapAttrsToList builtInModifier {
+      left_command = "left_option";
+      right_command = "right_option";
+      left_option = "left_command";
+      right_option = "right_command";
+    }
+    ++ [
+      # Only a real Fn event from the built-in keyboard enables the other half
+      # of the swap. If hardware/firmware hides Fn, Control stays usable. These
+      # generated events are not remapped again (including Compose's Option).
+      (
+        (builtInModifier "fn" "left_control")
+        // {
+          to = [
+            {
+              set_variable = {
+                name = fnSeenVariable;
+                value = 1;
+              };
+            }
+            { key_code = "left_control"; }
+          ];
+        }
+      )
+      (
+        (builtInModifier "left_control" "fn")
+        // {
+          conditions = [
+            builtInKeyboard
+            {
+              type = "variable_if";
+              name = fnSeenVariable;
+              value = 1;
+            }
+          ];
+        }
+      )
     ];
   terminalApps = [
     "^com\\.mitchellh\\.ghostty$"
@@ -377,6 +432,11 @@ in
         selected = true;
         virtual_hid_keyboard.keyboard_type_v2 = "ansi";
         complex_modifications.rules = [
+          {
+            description = "Built-in keyboard only: Command/Option swap; Fn/Control swap after Fn detection";
+            # Modifier normalization must precede Compose's modifier passthrough.
+            manipulators = builtInModifierRules;
+          }
           {
             description = "Caps Lock Compose: Portuguese accents on U.S.";
             manipulators = composeRules;

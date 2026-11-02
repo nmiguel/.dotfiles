@@ -4,10 +4,14 @@
 import json
 import re
 import subprocess
+import tempfile
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+KARABINER_CLI = Path(
+    "/Library/Application Support/org.pqrs/Karabiner-Elements/bin/karabiner_cli"
+)
 
 
 class MagicianInputTest(unittest.TestCase):
@@ -34,9 +38,12 @@ class MagicianInputTest(unittest.TestCase):
         ]
         cls.manipulators = [m for rule in cls.rules for m in rule["manipulators"]]
 
-    def event(self, key, modifiers=(), app="org.mozilla.firefox", state=None):
+    def event(
+        self, key, modifiers=(), app="org.mozilla.firefox", state=None, device=None
+    ):
         """Model basic rule matching/output; real OS dead-key handling is manual."""
         state = {} if state is None else state
+        device = {"is_built_in_keyboard": False} if device is None else device
         modifiers = set(modifiers)
         for m in self.manipulators:
             matches = True
@@ -50,6 +57,12 @@ class MagicianInputTest(unittest.TestCase):
                         re.search(p, app) for p in condition["bundle_identifiers"]
                     )
                     matches &= equal if kind.endswith("_if") else not equal
+                elif kind in ("device_if", "device_unless"):
+                    equal = any(
+                        all(device.get(k) == v for k, v in identifier.items())
+                        for identifier in condition["identifiers"]
+                    )
+                    matches &= equal if kind == "device_if" else not equal
                 else:
                     self.fail(f"Unmodelled condition: {kind}")
             source = m["from"]
@@ -84,7 +97,11 @@ class MagicianInputTest(unittest.TestCase):
         output = self.event(key, modifiers)
         self.assertEqual(len(output), 1)
         out_key, out_modifiers = output[0]
-        key_alias = {"return_or_enter": "enter", "delete_or_backspace": "backspace"}
+        key_alias = {
+            "return_or_enter": "enter",
+            "delete_or_backspace": "backspace",
+            "spacebar": "space",
+        }
         aliases = {
             "left_control": "ctrl",
             "left_option": "alt",
@@ -113,6 +130,102 @@ class MagicianInputTest(unittest.TestCase):
                 self.command(key, ["command", "control"]),
                 f"move-node-to-workspace {number}",
             )
+
+    def test_built_in_command_option_swap_only(self):
+        swaps = {
+            "left_command": "left_option",
+            "right_command": "right_option",
+            "left_option": "left_command",
+            "right_option": "right_command",
+        }
+        for source, target in swaps.items():
+            self.assertEqual(
+                self.event(source, device={"is_built_in_keyboard": True}),
+                [(target, set())],
+            )
+            self.assertEqual(
+                self.event(source, ["shift"], device={"is_built_in_keyboard": True}),
+                [(target, {"shift"})],
+            )
+            # An external Apple keyboard must not match merely by vendor.
+            for device in ({"is_built_in_keyboard": False, "vendor_id": 1452}, {}):
+                self.assertEqual(self.event(source, device=device), [(source, set())])
+
+    def test_built_in_fn_control_swap_requires_observed_fn(self):
+        builtin = {"is_built_in_keyboard": True}
+        state = {}
+        # Without a detectable Fn key, neither half of the swap is enabled.
+        self.assertEqual(
+            self.event("left_control", state=state, device=builtin),
+            [("left_control", set())],
+        )
+        self.assertEqual(self.event("fn", state=state), [("fn", set())])
+        self.assertNotIn("magician_builtin_fn_seen", state)
+        self.assertEqual(
+            self.event("fn", state=state, device=builtin), [("left_control", set())]
+        )
+        self.assertEqual(state["magician_builtin_fn_seen"], 1)
+        self.assertEqual(
+            self.event("left_control", state=state, device=builtin), [("fn", set())]
+        )
+        self.assertEqual(
+            self.event("right_control", state=state, device=builtin),
+            [("right_control", set())],
+        )
+        # Detection never changes any external keyboard's modifiers.
+        for key in ("fn", "left_control", "right_control"):
+            self.assertEqual(self.event(key, state=state), [(key, set())])
+
+    def test_built_in_modifier_roles_feed_existing_shortcuts(self):
+        builtin = {"is_built_in_keyboard": True}
+        state = {}
+        aliases = {
+            "left_command": "command",
+            "left_option": "option",
+            "left_control": "control",
+        }
+
+        def modifier(key):
+            output = self.event(key, state=state, device=builtin)
+            return aliases[output[0][0]]
+
+        command = modifier("left_option")
+        control = modifier("fn")
+        option = modifier("left_command")
+        self.assertEqual(
+            self.command("h", [command]),
+            "focus --boundaries all-monitors-outer-frame left",
+        )
+        self.assertEqual(
+            self.command("5", [command, control]), "move-node-to-workspace 5"
+        )
+        self.assertEqual(
+            self.event("v", [control], device=builtin), [("v", {"left_command"})]
+        )
+        self.assertEqual(
+            self.event(
+                "delete_or_backspace",
+                [control],
+                "com.mitchellh.ghostty",
+                device=builtin,
+            ),
+            [("delete_or_backspace", {"left_option"})],
+        )
+        self.assertEqual(
+            self.event("h", [option], "com.mitchellh.ghostty", device=builtin),
+            [("h", {"option"})],
+        )
+
+        # Normalize modifiers even while a Compose sequence is pending, without
+        # recursively turning the generated native accent back into Command.
+        self.event("caps_lock", state=state, device=builtin)
+        self.assertEqual(
+            self.event("right_command", state=state, device=builtin),
+            [("right_option", set())],
+        )
+        self.assertEqual(
+            self.event("quote", state=state, device=builtin), [("e", {"right_option"})]
+        )
 
     def test_monitor_commands(self):
         self.assertEqual(
@@ -143,7 +256,7 @@ class MagicianInputTest(unittest.TestCase):
         self.assertEqual(self.event("v", ["command"]), [("v", {"command"})])
         self.assertIsNone(self.command("v", ["command"]))
         self.assertEqual(
-            self.command("space", ["command", "shift"]), "layout floating tiling"
+            self.command("spacebar", ["command", "shift"]), "layout floating tiling"
         )
 
     def test_terminal_controls_and_paste(self):
@@ -225,6 +338,22 @@ class MagicianInputTest(unittest.TestCase):
         self.assertEqual(
             self.event("s", ["control", "shift"]), [("s", {"left_command", "shift"})]
         )
+
+    @unittest.skipUnless(KARABINER_CLI.is_file(), "Karabiner CLI is not installed")
+    def test_native_karabiner_rule_schema(self):
+        with tempfile.TemporaryDirectory(
+            prefix="magician-karabiner-lint-"
+        ) as directory:
+            path = Path(directory) / "magician.json"
+            path.write_text(
+                json.dumps({"title": "Magician input", "rules": self.rules})
+            )
+            result = subprocess.run(
+                [str(KARABINER_CLI), "--lint-complex-modifications", str(path)],
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
 
 if __name__ == "__main__":

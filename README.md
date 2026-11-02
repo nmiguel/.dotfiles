@@ -123,6 +123,32 @@ Bindings live in `hosts/magician/input-bindings.nix`, deployed by
 login agent; leave AeroSpace's own **Start at login** disabled. Karabiner uses
 its installer-provided services. Neither application requires disabling SIP.
 
+#### Built-in keyboard modifier layout
+
+Only the laptop's **built-in keyboard** swaps these keys, on both sides where
+present:
+
+| Keycap       | Acts as                                                |
+| ------------ | ------------------------------------------------------ |
+| Command      | Option / Alt                                           |
+| Option       | Command / Super                                        |
+| Fn / Globe   | Left Control                                           |
+| Left Control | Fn / Globe, once the built-in Fn key has been detected |
+
+Tap **Fn once after Karabiner starts** to enable the paired Fn/Control swap.
+This verifies that the built-in Fn key actually emits an event: if hardware or
+firmware hides it, Left Control remains Control instead of becoming unusable.
+Right Control is not swapped. The detection is runtime state, so tap Fn again
+after restarting Karabiner if needed. External keyboards—including external
+Apple keyboards—retain their original modifier layout.
+
+The shortcuts below use **logical modifier names**, not the built-in keycaps.
+For example, on the built-in keyboard **Option+H** focuses left,
+**Fn+V** pastes, **Fn+Backspace** deletes a word, and **Command+H** is Alt+H
+for tmux. Native right-Option accents use the key labelled **right Command**.
+The modifier swaps do not change synthesized Compose accents or application
+shortcuts back into their physical counterparts.
+
 | Shortcut                | Action                                                       |
 | ----------------------- | ------------------------------------------------------------ |
 | Command+1…9 / Command+0 | Select global workspace 1…9 / 10                             |
@@ -214,8 +240,10 @@ Keychain/GitHub authentication, the screenshot shortcut, and sleep/wake behavior
 Also test all ten workspace shortcuts, different visible workspaces on two
 monitors, sending a window/workspace to the other monitor, Ctrl+V versus Cmd+V,
 Ctrl+Backspace, terminal Ctrl+C/tmux keys, and **á À â ã õ ç Ç** in a browser and
-Ghostty. Check docking/undocking and native fullscreen on one display while the
-other remains usable. Personal sync/VPN and gaming services are not enabled.
+Ghostty. Test the built-in modifier swaps, including Fn detection/fallback,
+and confirm an external keyboard retains its modifier layout. Check
+docking/undocking and native fullscreen on one display while the other remains
+usable. Personal sync/VPN and gaming services are not enabled.
 
 Use `darwin-rebuild --help` for generation/rollback commands. An older Nix
 generation does **not** undo every macOS preference or restore Homebrew app
