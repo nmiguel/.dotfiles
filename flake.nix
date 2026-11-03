@@ -67,7 +67,20 @@
           );
         })
         (_final: _prev: {
-          opencode = inputs.opencode.packages.${system}.default;
+          opencode =
+            let
+              package = inputs.opencode.packages.${system}.default;
+            in
+            # Dependency hash for this revision with our followed nixpkgs toolchain.
+            # Keep the workaround scoped so future OpenCode updates use upstream hashes.
+            if system == darwinSystem && inputs.opencode.rev == "6d1c444b8c53da667b51ed45b0a7c0aca1174674" then
+              package.override {
+                node_modules = package.node_modules.override {
+                  hash = "sha256-/m2P7uU1zXAQrTQfA4gyNOCs7Kme/G7jU6DSz9GNr0U=";
+                };
+              }
+            else
+              package;
         })
       ];
     in
