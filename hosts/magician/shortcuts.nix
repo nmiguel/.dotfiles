@@ -1,4 +1,4 @@
-{ lib, ... }:
+{ lib, pkgs, ... }:
 let
   bindings = import ./input-bindings.nix { inherit lib; };
   # Native "Screenshot and recording options" (normally Command+Shift+5).
@@ -27,6 +27,11 @@ in
     # would replace the whole dictionary and discard unrelated keyboard shortcuts.
     run /usr/bin/defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys \
       -dict-add 184 ${lib.escapeShellArg screenshotShortcut}
+
+    # Let terminal Ctrl-arrow / Ctrl-Shift-arrow escape sequences reach Fish,
+    # tmux and Vim instead of native desktop switching. Preserve custom chords
+    # and each entry's saved parameters, and never replace the whole dictionary.
+    run ${lib.getExe pkgs.python3} ${./macos-shortcuts.py}
 
     # Reload native shortcuts where supported; logging out/in is the fallback.
     activateSettings=/System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings

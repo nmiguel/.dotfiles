@@ -19,17 +19,47 @@ let
   # not recursively remap its output, so only physical WM chords get this layer.
   shortcut = key: modifiers: shifted: action: {
     inherit key modifiers action;
+    repeat = false;
     outputModifiers = privateModifiers ++ lib.optional shifted "left_shift";
     aerospaceKey = "ctrl-alt-cmd-${lib.optionalString shifted "shift-"}${key}";
+  };
+  # Capture focus/layout once, then target that exact window in a single server
+  # request. Floating a window must not make a second step act on a newly
+  # focused neighbour. Unknown/native-fullscreen windows are left untouched.
+  windowLayoutCommand = forceTile: ''
+    exec-and-forget aerospace=/opt/homebrew/bin/aerospace
+    snapshot="$("$aerospace" list-windows --focused --format '%{window-id}|%{window-layout}')" || exit 1
+    IFS='|' read -r window layout <<< "$snapshot"
+    case "$window" in ""|*[!0-9]*) exit 1 ;; esac
+    case "$layout" in
+      floating) target=tiling ;;
+      h_tiles|v_tiles|h_accordion|v_accordion) target=${if forceTile then "tiling" else "floating"} ;;
+      *) exit 1 ;;
+    esac
+    "$aerospace" eval "fullscreen --window-id $window off; layout --window-id $window $target; focus --window-id $window"
+  '';
+  windowActions = {
+    toggleFloating = windowLayoutCommand false;
+    tile = windowLayoutCommand true;
   };
   windowShortcuts =
     lib.concatLists (
       lib.mapAttrsToList (key: direction: [
-        (shortcut key [ "command" ] false "focus --boundaries all-monitors-outer-frame ${direction}")
-        (shortcut key [
-          "command"
-          "control"
-        ] true "move --boundaries all-monitors-outer-frame ${direction}")
+        (
+          (shortcut key [ "command" ] false "focus --boundaries all-monitors-outer-frame ${direction}")
+          // {
+            repeat = true;
+          }
+        )
+        (
+          (shortcut key [
+            "command"
+            "control"
+          ] true "move --boundaries all-monitors-outer-frame ${direction}")
+          // {
+            repeat = true;
+          }
+        )
       ]) directions
     )
     ++ lib.concatMap (
@@ -52,12 +82,25 @@ let
         }
       )
       (shortcut "f" [ "command" ] false "fullscreen")
-      (shortcut "space" [ "command" "shift" ] true "layout floating tiling")
+      # Don't synthesize editing-sensitive Backspace/Space chords. Dedicated
+      # internal F-keys also prevent accidental key-repeat toggles/close chains.
+      (
+        (shortcut "f19" [ "command" "shift" ] false windowActions.toggleFloating)
+        // {
+          physicalKey = "space";
+        }
+      )
+      (
+        (shortcut "f20" [ "command" "control" "shift" ] false windowActions.tile)
+        // {
+          physicalKey = "space";
+        }
+      )
       (shortcut "semicolon" [ "command" ] false "balance-sizes")
       (shortcut "enter" [ "command" ] false "exec-and-forget open -a Ghostty")
       (shortcut "b" [ "command" ] false "exec-and-forget open -a Firefox")
       (shortcut "e" [ "command" ] false "exec-and-forget open -a Finder")
-      (shortcut "backspace" [ "command" ] false "close")
+      ((shortcut "f18" [ "command" ] false "close") // { physicalKey = "backspace"; })
       (shortcut "r" [ "command" "control" ] true "reload-config")
     ];
   screenshotShortcut = shortcut "s" [ "command" "shift" ] true null;
@@ -84,9 +127,11 @@ let
   bridge =
     binding:
     basic (binding.physicalKey or binding.key) binding.modifiers [
+      (setCompose 0)
       {
         key_code = keyCode binding.key;
         modifiers = binding.outputModifiers;
+        inherit (binding) repeat;
       }
     ];
   builtInKeyboard = {
@@ -149,11 +194,31 @@ let
     "^com\\.apple\\.Terminal$"
     "^com\\.googlecode\\.iterm2$"
     "^org\\.alacritty$"
+    "^io\\.alacritty$"
     "^com\\.github\\.wez\\.wezterm$"
   ];
   terminalCondition = type: {
     inherit type;
     bundle_identifiers = terminalApps;
+  };
+  # These apps must receive native/remote key sequences, not host text editing.
+  remoteApps = [
+    "^com\\.microsoft\\.rdc(\\.(mac|macos|osx)(\\..*)?)?$"
+    "^com\\.microsoft\\.windowsapp(\\..*)?$"
+    "^com\\.realvnc\\.vncviewer$"
+    "^com\\.tigervnc\\.vncviewer$"
+    "^com\\.apple\\.ScreenSharing$"
+    "^com\\.vmware\\.(fusion|horizon|view|proxyApp)(\\..*)?$"
+    "^com\\.parallels\\.(desktop|vm|winapp)(\\..*)?$"
+    "^org\\.virtualbox\\.app\\.VirtualBoxVM$"
+  ];
+  guiEditingCondition = {
+    type = "frontmost_application_unless";
+    bundle_identifiers = terminalApps ++ remoteApps;
+  };
+  localEditingCondition = {
+    type = "frontmost_application_unless";
+    bundle_identifiers = remoteApps;
   };
   nativeCommand =
     key: modifiers:
@@ -180,11 +245,16 @@ let
         conditions = [ (terminalCondition "frontmost_application_if") ];
       }
     )
-    (nativeCommand "v" [ "control" ])
-    (nativeCommand "v" [
-      "control"
-      "shift"
-    ])
+    ((nativeCommand "v" [ "control" ]) // { conditions = [ localEditingCondition ]; })
+    (
+      (nativeCommand "v" [
+        "control"
+        "shift"
+      ])
+      // {
+        conditions = [ localEditingCondition ];
+      }
+    )
     (
       (nativeCommand "c" [
         "control"
@@ -218,7 +288,7 @@ let
               ];
             };
           };
-          conditions = [ (terminalCondition "frontmost_application_unless") ];
+          conditions = [ guiEditingCondition ];
         }
       )
       [
@@ -256,14 +326,153 @@ let
         conditions = [ (terminalCondition "frontmost_application_if") ];
       }
     )
-    (basic "backspace"
-      [ "control" ]
-      [
-        {
-          key_code = "delete_or_backspace";
-          modifiers = [ "right_option" ];
-        }
-      ]
+    (
+      (basic "backspace"
+        [ "control" ]
+        [
+          {
+            key_code = "delete_or_backspace";
+            modifiers = [ "right_option" ];
+          }
+        ]
+      )
+      // {
+        conditions = [ localEditingCondition ];
+      }
+    )
+  ];
+  # Use native Cocoa navigation only in GUI apps. Terminals retain Ctrl-arrow,
+  # Home/End and selection escape sequences for Fish, tmux, Vim, etc. The native
+  # Spaces Ctrl-arrow shortcuts are disabled separately so they can reach apps.
+  navigation =
+    key: modifiers: target: targetModifiers:
+    (basic key modifiers [
+      {
+        key_code = target;
+        modifiers = targetModifiers;
+      }
+    ])
+    // {
+      from = (from key modifiers) // {
+        modifiers = {
+          mandatory = modifiers;
+          optional = [
+            "shift"
+            "caps_lock"
+          ];
+        };
+      };
+      conditions = [ guiEditingCondition ];
+    };
+  navigationRules = [
+    (navigation "left_arrow" [ "control" ] "left_arrow" [ "right_option" ])
+    (navigation "right_arrow" [ "control" ] "right_arrow" [ "right_option" ])
+    (navigation "up_arrow" [ "control" ] "up_arrow" [ "right_option" ])
+    (navigation "down_arrow" [ "control" ] "down_arrow" [ "right_option" ])
+    (navigation "home" [ ] "left_arrow" [ "left_command" ])
+    (navigation "end" [ ] "right_arrow" [ "left_command" ])
+    (navigation "home" [ "control" ] "up_arrow" [ "left_command" ])
+    (navigation "end" [ "control" ] "down_arrow" [ "left_command" ])
+    # The built-in keyboard produces Fn-arrow rather than physical Home/End.
+    (navigation "left_arrow" [ "fn" ] "left_arrow" [ "left_command" ])
+    (navigation "right_arrow" [ "fn" ] "right_arrow" [ "left_command" ])
+    (navigation "left_arrow" [ "control" "fn" ] "up_arrow" [ "left_command" ])
+    (navigation "right_arrow" [ "control" "fn" ] "down_arrow" [ "left_command" ])
+    (
+      (basic "backspace"
+        [ "control" "fn" ]
+        [
+          {
+            key_code = "delete_forward";
+            modifiers = [ "right_option" ];
+          }
+        ]
+      )
+      // {
+        conditions = [ guiEditingCondition ];
+      }
+    )
+    (
+      (basic "backspace"
+        [ "shift" "fn" ]
+        [
+          {
+            key_code = "x";
+            modifiers = [ "left_command" ];
+          }
+        ]
+      )
+      // {
+        conditions = [ guiEditingCondition ];
+      }
+    )
+    (
+      (basic "delete_forward"
+        [ "control" ]
+        [
+          {
+            key_code = "delete_forward";
+            modifiers = [ "right_option" ];
+          }
+        ]
+      )
+      // {
+        conditions = [ guiEditingCondition ];
+      }
+    )
+    (
+      (basic "y"
+        [ "control" ]
+        [
+          {
+            key_code = "z";
+            modifiers = [
+              "left_command"
+              "left_shift"
+            ];
+          }
+        ]
+      )
+      // {
+        conditions = [ guiEditingCondition ];
+      }
+    )
+    # On HID keyboards Insert is named insert; no overwrite-mode emulation.
+    (
+      (nativeCommand "insert" [ "control" ])
+      // {
+        to = [
+          {
+            key_code = "c";
+            modifiers = [ "left_command" ];
+          }
+        ];
+        conditions = [ guiEditingCondition ];
+      }
+    )
+    (
+      (nativeCommand "insert" [ "shift" ])
+      // {
+        to = [
+          {
+            key_code = "v";
+            modifiers = [ "left_command" ];
+          }
+        ];
+        conditions = [ guiEditingCondition ];
+      }
+    )
+    (
+      (nativeCommand "delete_forward" [ "shift" ])
+      // {
+        to = [
+          {
+            key_code = "x";
+            modifiers = [ "left_command" ];
+          }
+        ];
+        conditions = [ guiEditingCondition ];
+      }
     )
   ];
   composeVariable = "magician_compose";
@@ -393,6 +602,7 @@ let
   ];
 in
 {
+  inherit windowActions;
   # Cmd | Ctrl | Option | Shift. See shortcuts.nix for native symbolic hotkey 184.
   screenshotModifiers = 1966080;
   aerospace = {
@@ -438,12 +648,14 @@ in
             manipulators = builtInModifierRules;
           }
           {
-            description = "Caps Lock Compose: Portuguese accents on U.S.";
-            manipulators = composeRules;
+            description = "Physical Command window-management shortcuts";
+            # Explicit WM actions cancel Compose. In particular, never let its
+            # fallback pass Cmd+Backspace through as native delete-to-line-start.
+            manipulators = map bridge (windowShortcuts ++ [ screenshotShortcut ]);
           }
           {
-            description = "Physical Command window-management shortcuts";
-            manipulators = map bridge (windowShortcuts ++ [ screenshotShortcut ]);
+            description = "Caps Lock Compose: Portuguese accents on U.S.";
+            manipulators = composeRules;
           }
           {
             description = "Linux clipboard and editing shortcuts; preserve terminal controls";
@@ -452,6 +664,10 @@ in
           {
             description = "Control-Backspace deletes the preceding word";
             manipulators = wordDeletionRules;
+          }
+          {
+            description = "Linux GUI cursor movement, selection, word deletion, redo and Insert clipboard shortcuts";
+            manipulators = navigationRules;
           }
         ];
       }

@@ -109,12 +109,29 @@ before manually removing obsolete packages or profile entries.
 - **Command+Shift+S** still opens the native screenshot/recording toolbar.
   Karabiner translates that physical shortcut to an internal chord, so
   **Control+Shift+S** can mean Save As in applications. System Settings shows the
-  internal screenshot chord (Control+Option+Command+Shift+S). All other symbolic
-  shortcuts are preserved.
+  internal screenshot chord (Control+Option+Command+Shift+S). Native Space
+  switching on **Control+Left/Right** (and Shift variants) is disabled so apps
+  receive word-navigation/selection keys. Customized Space chords that no longer
+  use these combinations and all unrelated symbolic shortcuts are preserved.
 - Core GUI apps (Ghostty, Firefox, Chrome, 1Password, AeroSpace, Karabiner-Elements)
   belong to Homebrew. Other
   Nix-managed app bundles remain in `~/Applications/Home Manager Apps`. Remove any
   old duplicate bundles only after checking which installation owns them.
+
+### Docker
+
+Magician installs the Docker CLI, Compose (`docker compose` and `docker-compose`),
+and Colima as the macOS container runtime. Docker Desktop is not required.
+After switching the configuration, start the runtime when needed:
+
+```sh
+colima start --vm-type vz
+docker run --rm hello-world
+docker compose version
+```
+
+Colima selects its Docker context automatically. Use `colima stop` to shut down
+the VM; it is not started automatically at login.
 
 ### Window management and Linux-style input
 
@@ -149,21 +166,22 @@ for tmux. Native right-Option accents use the key labelled **right Command**.
 The modifier swaps do not change synthesized Compose accents or application
 shortcuts back into their physical counterparts.
 
-| Shortcut                | Action                                                       |
-| ----------------------- | ------------------------------------------------------------ |
-| Command+1…9 / Command+0 | Select global workspace 1…9 / 10                             |
-| Command+Control+1…9 / 0 | Send window to that workspace, without following             |
-| Command+H/J/K/L         | Focus left/down/up/right, including across displays          |
-| Command+Control+H/J/K/L | Move window left/down/up/right, including across displays    |
-| Command+M               | Move current workspace to the next monitor; focus follows    |
-| Command+Control+M       | Send window to the next monitor, without following           |
-| Command+Shift+M         | Focus next monitor                                           |
-| Command+F               | Toggle AeroSpace fullscreen (does not create a native Space) |
-| Command+Shift+Space     | Toggle floating; **Command+V is not a WM shortcut**          |
-| Command+;               | Balance tile sizes                                           |
-| Command+Enter / B / E   | Open Ghostty / Firefox / Finder                              |
-| Command+Backspace       | Close focused window                                         |
-| Command+Control+R       | Reload AeroSpace configuration                               |
+| Shortcut                    | Action                                                       |
+| --------------------------- | ------------------------------------------------------------ |
+| Command+1…9 / Command+0     | Select global workspace 1…9 / 10                             |
+| Command+Control+1…9 / 0     | Send window to that workspace, without following             |
+| Command+H/J/K/L             | Focus left/down/up/right, including across displays          |
+| Command+Control+H/J/K/L     | Move window left/down/up/right, including across displays    |
+| Command+M                   | Move current workspace to the next monitor; focus follows    |
+| Command+Control+M           | Send window to the next monitor, without following           |
+| Command+Shift+M             | Focus next monitor                                           |
+| Command+F                   | Toggle AeroSpace fullscreen (does not create a native Space) |
+| Command+Shift+Space         | Toggle floating; **Command+V is not a WM shortcut**          |
+| Command+Control+Shift+Space | Force focused window back into tiling                        |
+| Command+;                   | Balance tile sizes                                           |
+| Command+Enter / B / E       | Open Ghostty / Firefox / Finder                              |
+| Command+Backspace           | Close focused window                                         |
+| Command+Control+R           | Reload AeroSpace configuration                               |
 
 The ten workspaces are shared across monitors, with no forced monitor
 assignments. For example, monitor 1 can show workspace 1 while monitor 2 shows
@@ -177,7 +195,24 @@ AeroSpace handles them. This allows **Command+L** to focus right while
 Do not add direct Command-letter AeroSpace bindings that collide with translated
 application shortcuts.
 
-- **Control+V** pastes everywhere, including terminals. Control+Shift+V also
+Close and floating use dedicated internal function-key chords, not synthetic
+Backspace/Space editing combinations. These and other non-navigation WM actions
+are **one-shot**, so holding a key does not repeatedly toggle floating or close
+multiple windows. WM shortcuts cancel a pending Compose prefix instead of
+falling through to a native editing shortcut. Directional focus/movement still
+repeat when held.
+
+Floating reads the focused window ID/layout once, targets that same window for
+the change, clears AeroSpace fullscreen, and retains focus on it. Use
+**Command+Control+Shift+Space** to explicitly re-tile a window. Native macOS
+fullscreen, minimized windows and unrecognized layouts are not forced into
+tiling; exit native fullscreen or restore the window first. On the built-in
+keyboard, close is **Option+Backspace**, float is **Option+Shift+Space**, and
+force-tile is **Option+Fn+Shift+Space** after Fn detection.
+
+#### Text editing
+
+- **Control+V** pastes in local apps, including terminals. Control+Shift+V also
   pastes. In terminals, **Control+Alt+V** sends raw Control+V for Vim visual block
   or quoted insert, and **Control+Shift+C** copies.
 - Outside terminals, Control+A/B/C/F/G/I/L/N/O/P/Q/R/S/T/U/W/X/Z (and their Shift
@@ -187,6 +222,47 @@ application shortcuts.
 - **Control+Backspace** deletes the preceding word: native Option+Backspace in
   GUI apps, left-Option+Backspace in terminals. Left Option still serves tmux;
   right Option remains available for native macOS accents.
+
+Additional **GUI-only** editing shortcuts:
+
+| Shortcut                                  | Action                                      |
+| ----------------------------------------- | ------------------------------------------- |
+| Control+Left/Right                        | Move one word                               |
+| Control+Up/Down                           | Move by paragraph                           |
+| Home / End                                | Start / end of line                         |
+| Control+Home / End                        | Start / end of document                     |
+| Shift with the navigation shortcuts above | Extend selection                            |
+| Control+Delete (forward delete)           | Delete the next word                        |
+| Control+Y                                 | Redo; Control+Shift+Z remains available too |
+| Control+Insert / Shift+Insert             | Copy / paste                                |
+| Shift+Delete (forward delete)             | Cut                                         |
+
+Logical **Fn+Left/Right** also act as Home/End, including the Control/Shift
+variants; logical **Fn+Backspace** is forward delete for Control+Delete and
+Shift+Delete. With the built-in swaps, logical Fn is the **physical Control**
+key after Fn detection. Plain Insert, Page Up/Down, unmodified arrows, and
+extra-modifier combinations are not reassigned. Application menus still show
+their native Mac shortcut names.
+
+These mappings apply across GUI apps, not only when a text field has focus,
+as chosen for consistency. **Home/End can therefore invoke browser Back/Forward
+when focus is on the page rather than an editor.** Focus the text field for
+line navigation; use Page Up/Down for page scrolling.
+
+Terminals keep their own Ctrl-arrow, Home/End, selection and forward-delete
+escape sequences instead of receiving GUI Command-arrow/Option-arrow events.
+This preserves Fish, tmux and Vim controls (including terminal Control+Y yank);
+clipboard and Control+Backspace retain the explicit behavior described above.
+The standard native Space-switching shortcuts are disabled during activation
+by `hosts/magician/macos-shortcuts.py`; it merges only the affected entries and
+preserves their stored parameters. Those native shortcuts can be restored in
+System Settings > Keyboard > Keyboard Shortcuts > Mission Control if needed.
+
+Text/clipboard remapping is bypassed in the configured Windows App/RDP, VNC,
+Screen Sharing, VMware and Parallels clients so the guest gets its original
+keys. Host window-management shortcuts still operate on the remote client's
+window. Add other remote-client bundle IDs to `remoteApps` in
+`hosts/magician/input-bindings.nix` if needed.
 
 #### Portuguese Compose sequences
 
@@ -241,7 +317,14 @@ Also test all ten workspace shortcuts, different visible workspaces on two
 monitors, sending a window/workspace to the other monitor, Ctrl+V versus Cmd+V,
 Ctrl+Backspace, terminal Ctrl+C/tmux keys, and **á À â ã õ ç Ç** in a browser and
 Ghostty. Test the built-in modifier swaps, including Fn detection/fallback,
-and confirm an external keyboard retains its modifier layout. Check
+and confirm an external keyboard retains its modifier layout. Test word/line/
+document navigation and Shift-selection in a GUI text field, and verify that
+terminal Ctrl-arrow reaches the shell/TUI without changing native desktops.
+Check a single Cmd+Backspace closes only one disposable window, that holding
+the key does not close more, and that floating toggles both ways on the same
+window. Also check force-tile and a pending Compose prefix followed by a WM
+shortcut. These destructive/window-changing checks are manual, not part of the
+automated test suite. Check
 docking/undocking and native fullscreen on one display while the other remains
 usable. Personal sync/VPN and gaming services are not enabled.
 

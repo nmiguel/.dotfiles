@@ -1,12 +1,16 @@
 #!/usr/bin/env python3
 """Check generated Magician input rules without installing or activating apps."""
 
+import importlib.util
 import json
+import os
 import re
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 KARABINER_CLI = Path(
@@ -256,8 +260,248 @@ class MagicianInputTest(unittest.TestCase):
         self.assertEqual(self.event("v", ["command"]), [("v", {"command"})])
         self.assertIsNone(self.command("v", ["command"]))
         self.assertEqual(
-            self.command("spacebar", ["command", "shift"]), "layout floating tiling"
+            self.command("spacebar", ["command", "shift"]),
+            self.data["windowActions"]["toggleFloating"],
         )
+
+    def test_close_float_and_retile_use_one_shot_non_editing_keys(self):
+        bindings = self.aerospace["mode"]["main"]["binding"]
+        cases = [
+            ("delete_or_backspace", ["command"], "f18", "close"),
+            (
+                "spacebar",
+                ["command", "shift"],
+                "f19",
+                self.data["windowActions"]["toggleFloating"],
+            ),
+            (
+                "spacebar",
+                ["command", "control", "shift"],
+                "f20",
+                self.data["windowActions"]["tile"],
+            ),
+        ]
+        for key, modifiers, internal, action in cases:
+            self.assertEqual(self.command(key, modifiers), action)
+            self.assertEqual(self.event(key, modifiers)[0][0], internal)
+            source = next(
+                m
+                for m in self.manipulators
+                if m["from"].get("key_code") == key
+                and m["from"].get("modifiers", {}).get("mandatory") == modifiers
+            )
+            self.assertIs(source["to"][-1]["repeat"], False)
+        self.assertNotIn("ctrl-alt-cmd-backspace", bindings)
+        self.assertNotIn("ctrl-alt-cmd-shift-space", bindings)
+        # Navigation is still intentionally repeatable, unlike close/toggles.
+        navigation = next(
+            m
+            for m in self.manipulators
+            if m["from"].get("key_code") == "h"
+            and m["from"].get("modifiers", {}).get("mandatory") == ["command"]
+        )
+        self.assertIs(navigation["to"][-1]["repeat"], True)
+        self.assertEqual(self.command("delete_or_backspace", ["command"]), "close")
+        state = {"magician_compose": 1}
+        self.assertEqual(
+            self.event("delete_or_backspace", ["command"], state=state)[0][0], "f18"
+        )
+        self.assertEqual(state["magician_compose"], 0)
+
+    def test_gui_word_line_and_document_navigation_and_selection(self):
+        for key, source_mods, target, target_mods in [
+            ("left_arrow", ["control"], "left_arrow", {"right_option"}),
+            ("right_arrow", ["control"], "right_arrow", {"right_option"}),
+            ("up_arrow", ["control"], "up_arrow", {"right_option"}),
+            ("down_arrow", ["control"], "down_arrow", {"right_option"}),
+            ("home", [], "left_arrow", {"left_command"}),
+            ("end", [], "right_arrow", {"left_command"}),
+            ("home", ["control"], "up_arrow", {"left_command"}),
+            ("end", ["control"], "down_arrow", {"left_command"}),
+            ("left_arrow", ["fn"], "left_arrow", {"left_command"}),
+            ("right_arrow", ["fn"], "right_arrow", {"left_command"}),
+            ("left_arrow", ["control", "fn"], "up_arrow", {"left_command"}),
+            ("right_arrow", ["control", "fn"], "down_arrow", {"left_command"}),
+        ]:
+            self.assertEqual(self.event(key, source_mods), [(target, target_mods)])
+            self.assertEqual(
+                self.event(key, [*source_mods, "shift"]),
+                [(target, target_mods | {"shift"})],
+            )
+            self.assertIsNone(self.command(key, source_mods))
+        for key in (
+            "left_arrow",
+            "right_arrow",
+            "up_arrow",
+            "down_arrow",
+            "page_up",
+            "page_down",
+        ):
+            self.assertEqual(self.event(key), [(key, set())])
+        # Don't steal Cmd-arrow or extra modifier combinations from applications.
+        self.assertEqual(
+            self.event("left_arrow", ["command"]), [("left_arrow", {"command"})]
+        )
+        self.assertEqual(
+            self.event("home", ["control", "option"]), [("home", {"control", "option"})]
+        )
+
+    def test_floating_commands_pin_the_window_and_are_reversible(self):
+        with tempfile.TemporaryDirectory(
+            prefix="magician-window-actions-"
+        ) as directory:
+            root = Path(directory)
+            fake = root / "aerospace"
+            log = root / "calls.jsonl"
+            fake.write_text(
+                "#!"
+                + sys.executable
+                + "\n"
+                + """
+import json, os, sys
+with open(os.environ["TEST_AERO_LOG"], "a") as log:
+    log.write(json.dumps(sys.argv[1:]) + "\\n")
+if sys.argv[1] == "list-windows":
+    if os.environ.get("TEST_AERO_FAIL"):
+        sys.exit(1)
+    print(os.environ["TEST_AERO_SNAPSHOT"])
+elif sys.argv[1] != "eval":
+    sys.exit(2)
+"""
+            )
+            fake.chmod(0o700)
+            for action, snapshot, target in [
+                ("toggleFloating", "42|h_tiles", "floating"),
+                ("toggleFloating", "42|floating", "tiling"),
+                ("toggleFloating", "42|v_accordion", "floating"),
+                ("tile", "42|floating", "tiling"),
+                ("tile", "42|h_tiles", "tiling"),
+                ("toggleFloating", "", None),
+                ("toggleFloating", "oops; close|h_tiles", None),
+                ("toggleFloating", "42|macos-fullscreen", None),
+                ("tile", "42|unknown", None),
+            ]:
+                with self.subTest(action=action, snapshot=snapshot):
+                    log.write_text("")
+                    command = self.data["windowActions"][action]
+                    self.assertTrue(command.startswith("exec-and-forget "))
+                    script = command.removeprefix("exec-and-forget ").replace(
+                        "/opt/homebrew/bin/aerospace", str(fake)
+                    )
+                    self.assertNotIn("/opt/homebrew/bin/aerospace", script)
+                    result = subprocess.run(
+                        ["/bin/bash", "-c", script],
+                        env=os.environ
+                        | {"TEST_AERO_LOG": str(log), "TEST_AERO_SNAPSHOT": snapshot},
+                        capture_output=True,
+                        text=True,
+                    )
+                    calls = [json.loads(line) for line in log.read_text().splitlines()]
+                    self.assertEqual(
+                        calls[0],
+                        [
+                            "list-windows",
+                            "--focused",
+                            "--format",
+                            "%{window-id}|%{window-layout}",
+                        ],
+                    )
+                    if target is None:
+                        self.assertNotEqual(result.returncode, 0)
+                        self.assertEqual(len(calls), 1)
+                    else:
+                        self.assertEqual(result.returncode, 0, result.stderr)
+                        self.assertEqual(
+                            calls[1:],
+                            [
+                                [
+                                    "eval",
+                                    f"fullscreen --window-id 42 off; layout --window-id 42 {target}; focus --window-id 42",
+                                ]
+                            ],
+                        )
+
+    def test_gui_deletion_redo_and_insert_clipboard(self):
+        self.assertEqual(
+            self.event("delete_or_backspace", ["control", "fn"]),
+            [("delete_forward", {"right_option"})],
+        )
+        self.assertEqual(
+            self.event("delete_or_backspace", ["shift", "fn"]),
+            [("x", {"left_command"})],
+        )
+        self.assertEqual(
+            self.event("delete_or_backspace", ["shift"]),
+            [("delete_or_backspace", {"shift"})],
+        )
+        self.assertEqual(
+            self.event("delete_forward", ["control"]),
+            [("delete_forward", {"right_option"})],
+        )
+        self.assertEqual(
+            self.event("y", ["control"]), [("z", {"left_command", "left_shift"})]
+        )
+        self.assertEqual(self.event("insert", ["control"]), [("c", {"left_command"})])
+        self.assertEqual(self.event("insert", ["shift"]), [("v", {"left_command"})])
+        self.assertEqual(
+            self.event("delete_forward", ["shift"]), [("x", {"left_command"})]
+        )
+        self.assertEqual(self.event("insert"), [("insert", set())])
+        self.assertEqual(self.event("delete_forward"), [("delete_forward", set())])
+
+    def test_terminal_navigation_and_editing_sequences_are_not_rewritten(self):
+        for app in (
+            "com.mitchellh.ghostty",
+            "net.kovidgoyal.kitty",
+            "com.apple.Terminal",
+        ):
+            for key, modifiers in [
+                ("left_arrow", ["control"]),
+                ("right_arrow", ["control", "shift"]),
+                ("up_arrow", ["control"]),
+                ("down_arrow", ["control"]),
+                ("home", []),
+                ("end", ["shift"]),
+                ("home", ["control"]),
+                ("end", ["control", "shift"]),
+                ("delete_forward", ["control"]),
+                ("y", ["control"]),
+                ("insert", ["control"]),
+                ("insert", ["shift"]),
+                ("delete_forward", ["shift"]),
+                ("left_arrow", ["fn"]),
+                ("right_arrow", ["control", "shift", "fn"]),
+                ("delete_or_backspace", ["control", "fn"]),
+                ("delete_or_backspace", ["shift", "fn"]),
+            ]:
+                self.assertEqual(
+                    self.event(key, modifiers, app), [(key, set(modifiers))]
+                )
+
+    def test_remote_text_and_clipboard_are_not_rewritten(self):
+        for app in (
+            "com.microsoft.rdc.macos",
+            "com.apple.ScreenSharing",
+            "com.vmware.fusion",
+        ):
+            for key, modifiers in [
+                ("left_arrow", ["control"]),
+                ("home", []),
+                ("end", ["control", "shift"]),
+                ("delete_forward", ["control"]),
+                ("delete_or_backspace", ["control"]),
+                ("c", ["control"]),
+                ("v", ["control"]),
+                ("v", ["control", "shift"]),
+                ("z", ["control"]),
+                ("left_arrow", ["fn"]),
+                ("delete_or_backspace", ["control", "fn"]),
+                ("y", ["control"]),
+                ("insert", ["shift"]),
+            ]:
+                self.assertEqual(
+                    self.event(key, modifiers, app), [(key, set(modifiers))]
+                )
 
     def test_terminal_controls_and_paste(self):
         app = "com.mitchellh.ghostty"
@@ -354,6 +598,79 @@ class MagicianInputTest(unittest.TestCase):
                 text=True,
             )
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+
+class NativeShortcutsTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        spec = importlib.util.spec_from_file_location(
+            "magician_native_shortcuts", ROOT / "hosts/magician/macos-shortcuts.py"
+        )
+        cls.module = importlib.util.module_from_spec(spec)
+        previous = sys.dont_write_bytecode
+        try:
+            sys.dont_write_bytecode = True
+            spec.loader.exec_module(cls.module)
+        finally:
+            sys.dont_write_bytecode = previous
+
+    def test_only_conflicting_space_chords_are_disabled_and_values_preserved(self):
+        preferences = {
+            "AppleSymbolicHotKeys": {
+                "79": {
+                    "enabled": True,
+                    "value": {"parameters": [65535, 123, 262144], "type": "standard"},
+                },
+                "80": {"enabled": False},
+                "81": {
+                    "enabled": True,
+                    "value": {"parameters": [65535, 124, 1048576], "type": "standard"},
+                },
+                "184": {"enabled": True, "value": {"parameters": [115, 1, 1966080]}},
+            }
+        }
+        updates = self.module.space_shortcut_updates(preferences)
+        self.assertEqual(set(updates), {"79", "82"})
+        self.assertIs(updates["79"]["enabled"], False)
+        self.assertEqual(
+            updates["79"]["value"], preferences["AppleSymbolicHotKeys"]["79"]["value"]
+        )
+        self.assertIs(preferences["AppleSymbolicHotKeys"]["79"]["enabled"], True)
+        self.assertEqual(
+            self.module.space_shortcut_updates({}).keys(),
+            self.module.SPACE_SHORTCUTS.keys(),
+        )
+
+    def test_native_writes_merge_individual_entries(self):
+        import plistlib
+
+        preferences = {"AppleSymbolicHotKeys": {"184": {"enabled": True}}}
+        with (
+            mock.patch.object(self.module.subprocess, "run") as run,
+            mock.patch("builtins.print"),
+        ):
+            run.return_value.stdout = plistlib.dumps(preferences)
+            self.module.main()
+        calls = run.call_args_list
+        self.assertEqual(len(calls), 5)
+        self.assertEqual(
+            calls[0].args[0], [self.module.DEFAULTS, "export", self.module.DOMAIN, "-"]
+        )
+        for call in calls[1:]:
+            command = call.args[0]
+            self.assertEqual(
+                command[:5],
+                [
+                    self.module.DEFAULTS,
+                    "write",
+                    self.module.DOMAIN,
+                    "AppleSymbolicHotKeys",
+                    "-dict-add",
+                ],
+            )
+            self.assertIn(command[5], self.module.SPACE_SHORTCUTS)
+            xml = ('<plist version="1.0">' + command[6] + "</plist>").encode()
+            self.assertEqual(plistlib.loads(xml), {"enabled": False})
 
 
 if __name__ == "__main__":
