@@ -31,7 +31,7 @@
     packages.cli.enable = true;
 
     dev.enabled = true;
-    vcs.email = "nuno.ramos@usawacare.com";
+    vcs.email = "nmiguel123@gmail.com";
   };
 
   # Native Rust builds outside nix develop (including blink.cmp) still need
@@ -84,6 +84,10 @@
 
   home.packages = with pkgs; [
     _1password-cli
+    # Docker includes the Compose plugin; Colima supplies the Linux VM on macOS.
+    docker
+    docker-compose # Also expose the standalone command.
+    colima
     kitty
     localsend
     mpv
