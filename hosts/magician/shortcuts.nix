@@ -29,8 +29,9 @@ in
       -dict-add 184 ${lib.escapeShellArg screenshotShortcut}
 
     # Let terminal Ctrl-arrow / Ctrl-Shift-arrow escape sequences reach Fish,
-    # tmux and Vim instead of native desktop switching. Preserve custom chords
-    # and each entry's saved parameters, and never replace the whole dictionary.
+    # tmux and Vim instead of Mission Control, App Exposé or desktop switching.
+    # Preserve custom chords and each entry's saved parameters, and never replace
+    # the whole dictionary.
     run ${lib.getExe pkgs.python3} ${./macos-shortcuts.py}
 
     # Reload native shortcuts where supported; logging out/in is the fallback.

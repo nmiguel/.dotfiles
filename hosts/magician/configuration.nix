@@ -4,9 +4,10 @@
   system.stateVersion = 6;
 
   networking = {
-    hostName = "magician";
-    localHostName = "magician";
-    computerName = "Magician";
+    # Keep the repository/flake identity as magician, independent of network names.
+    hostName = "nunos-macbook-air";
+    localHostName = "nunos-macbook-air";
+    computerName = "Nuno's MacBook Air";
     applicationFirewall = {
       enable = true;
       enableStealthMode = true;
@@ -31,6 +32,10 @@
   security.pam.services.sudo_local = {
     touchIdAuth = true;
     reattach = true;
+  };
+
+  services.tailscale = {
+    enable = true;
   };
 
   time.timeZone = "Europe/Lisbon";

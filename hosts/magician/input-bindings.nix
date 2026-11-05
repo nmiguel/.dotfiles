@@ -228,24 +228,10 @@ let
         modifiers = [ "left_command" ];
       }
     ];
-  # Paste is Ctrl+V even in terminals, as requested. Ctrl+Alt+V is an escape
-  # hatch for raw Ctrl+V (Vim visual block / terminal quoted insert).
+  # Terminals keep raw Ctrl+V (Vim visual block / quoted insert); paste there
+  # uses Ctrl+Shift+V. GUI apps retain the usual Linux Ctrl+V shortcut.
   pasteRules = [
-    (
-      (basic "v"
-        [ "control" "option" ]
-        [
-          {
-            key_code = "v";
-            modifiers = [ "left_control" ];
-          }
-        ]
-      )
-      // {
-        conditions = [ (terminalCondition "frontmost_application_if") ];
-      }
-    )
-    ((nativeCommand "v" [ "control" ]) // { conditions = [ localEditingCondition ]; })
+    ((nativeCommand "v" [ "control" ]) // { conditions = [ guiEditingCondition ]; })
     (
       (nativeCommand "v" [
         "control"
@@ -312,13 +298,15 @@ let
         "z"
       ];
   wordDeletionRules = [
+    # Fish and Vim already map Ctrl+H (the legacy Linux Ctrl+Backspace byte)
+    # to backward word deletion. Alt+Backspace instead sends a Meta sequence.
     (
       (basic "backspace"
         [ "control" ]
         [
           {
-            key_code = "delete_or_backspace";
-            modifiers = [ "left_option" ];
+            key_code = "h";
+            modifiers = [ "left_control" ];
           }
         ]
       )
@@ -342,8 +330,9 @@ let
     )
   ];
   # Use native Cocoa navigation only in GUI apps. Terminals retain Ctrl-arrow,
-  # Home/End and selection escape sequences for Fish, tmux, Vim, etc. The native
-  # Spaces Ctrl-arrow shortcuts are disabled separately so they can reach apps.
+  # Home/End and selection escape sequences for Fish, tmux, Vim, etc. Native
+  # Mission Control/App Exposé/Spaces Ctrl-arrow shortcuts are disabled
+  # separately so they can reach apps.
   navigation =
     key: modifiers: target: targetModifiers:
     (basic key modifiers [
@@ -616,6 +605,7 @@ in
     enable-normalization-opposite-orientation-for-nested-containers = true;
     automatically-unhide-macos-hidden-apps = true;
     on-focused-monitor-changed = [ "move-mouse monitor-lazy-center" ];
+    focus-follows-mouse.enabled = true;
     gaps = {
       inner.horizontal = 2;
       inner.vertical = 2;

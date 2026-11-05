@@ -48,6 +48,9 @@
     };
   };
 
+  # The flake target stays magician even when the Mac's hostname changes.
+  programs.fish.shellAbbrs.nx-switch = lib.mkForce "sudo darwin-rebuild switch --flake .#magician";
+
   programs.tmux.shell = lib.getExe pkgs.fish;
   programs.ghostty.settings = {
     # tmux inherits Nix's initialization flags from its server, but takes PATH

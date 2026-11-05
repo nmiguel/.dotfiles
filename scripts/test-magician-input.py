@@ -213,7 +213,7 @@ class MagicianInputTest(unittest.TestCase):
                 "com.mitchellh.ghostty",
                 device=builtin,
             ),
-            [("delete_or_backspace", {"left_option"})],
+            [("h", {"left_control"})],
         )
         self.assertEqual(
             self.event("h", [option], "com.mitchellh.ghostty", device=builtin),
@@ -455,11 +455,12 @@ elif sys.argv[1] != "eval":
             "net.kovidgoyal.kitty",
             "com.apple.Terminal",
         ):
+            for key in ("left_arrow", "right_arrow", "up_arrow", "down_arrow"):
+                for modifiers in (["control"], ["control", "shift"]):
+                    self.assertEqual(
+                        self.event(key, modifiers, app), [(key, set(modifiers))]
+                    )
             for key, modifiers in [
-                ("left_arrow", ["control"]),
-                ("right_arrow", ["control", "shift"]),
-                ("up_arrow", ["control"]),
-                ("down_arrow", ["control"]),
                 ("home", []),
                 ("end", ["shift"]),
                 ("home", ["control"]),
@@ -504,18 +505,38 @@ elif sys.argv[1] != "eval":
                 )
 
     def test_terminal_controls_and_paste(self):
-        app = "com.mitchellh.ghostty"
-        for key in "acflqrsuwxz":
-            self.assertEqual(self.event(key, ["control"], app), [(key, {"control"})])
-        self.assertEqual(self.event("v", ["control"], app), [("v", {"left_command"})])
+        for app in (
+            "com.mitchellh.ghostty",
+            "net.kovidgoyal.kitty",
+            "com.apple.Terminal",
+            "com.googlecode.iterm2",
+            "org.alacritty",
+            "io.alacritty",
+            "com.github.wez.wezterm",
+        ):
+            for key in "acfhlqrsuvwxz":
+                self.assertEqual(
+                    self.event(key, ["control"], app), [(key, {"control"})]
+                )
+            for key in "cv":
+                self.assertEqual(
+                    self.event(key, ["control", "shift"], app),
+                    [(key, {"left_command"})],
+                )
+            self.assertEqual(
+                self.event("v", ["control", "option"], app),
+                [("v", {"control", "option"})],
+            )
+            for key in "svz":
+                self.assertEqual(self.event(key, ["option"], app), [(key, {"option"})])
+
+    def test_gui_paste_remains_native(self):
+        for modifiers in (["control"], ["control", "shift"]):
+            self.assertEqual(self.event("v", modifiers), [("v", {"left_command"})])
         self.assertEqual(
-            self.event("c", ["control", "shift"], app), [("c", {"left_command"})]
+            self.event("v", ["control", "option"]),
+            [("v", {"control", "option"})],
         )
-        self.assertEqual(
-            self.event("v", ["control", "option"], app), [("v", {"left_control"})]
-        )
-        for key in "svz":
-            self.assertEqual(self.event(key, ["option"], app), [(key, {"option"})])
 
     def test_word_deletion(self):
         self.assertEqual(
@@ -524,7 +545,7 @@ elif sys.argv[1] != "eval":
         )
         self.assertEqual(
             self.event("delete_or_backspace", ["control"], "com.mitchellh.ghostty"),
-            [("delete_or_backspace", {"left_option"})],
+            [("h", {"left_control"})],
         )
 
     def test_compose_accents_and_uppercase_cedilla(self):
@@ -614,9 +635,22 @@ class NativeShortcutsTest(unittest.TestCase):
         finally:
             sys.dont_write_bytecode = previous
 
-    def test_only_conflicting_space_chords_are_disabled_and_values_preserved(self):
+    def test_only_conflicting_arrow_chords_are_disabled_and_values_preserved(self):
         preferences = {
             "AppleSymbolicHotKeys": {
+                "32": {
+                    "enabled": True,
+                    "value": {"parameters": [65535, 126, 262144], "type": "standard"},
+                },
+                "33": {
+                    "enabled": True,
+                    "value": {"parameters": [65535, 125, 262144], "type": "standard"},
+                },
+                "34": {
+                    "enabled": True,
+                    "value": {"parameters": [65535, 48, 393216], "type": "standard"},
+                },
+                "35": {"enabled": False},
                 "79": {
                     "enabled": True,
                     "value": {"parameters": [65535, 123, 262144], "type": "standard"},
@@ -629,17 +663,45 @@ class NativeShortcutsTest(unittest.TestCase):
                 "184": {"enabled": True, "value": {"parameters": [115, 1, 1966080]}},
             }
         }
-        updates = self.module.space_shortcut_updates(preferences)
-        self.assertEqual(set(updates), {"79", "82"})
-        self.assertIs(updates["79"]["enabled"], False)
+        updates = self.module.arrow_shortcut_updates(preferences)
+        self.assertEqual(set(updates), {"32", "33", "79", "82"})
+        for key in ("32", "33", "79"):
+            self.assertIs(updates[key]["enabled"], False)
+            self.assertEqual(
+                updates[key]["value"], preferences["AppleSymbolicHotKeys"][key]["value"]
+            )
+            self.assertIs(preferences["AppleSymbolicHotKeys"][key]["enabled"], True)
+
+    def test_all_ctrl_arrow_chords_and_shift_variants_are_disabled(self):
+        defaults = {
+            "32": (126, 262144),
+            "33": (125, 262144),
+            "34": (126, 393216),
+            "35": (125, 393216),
+            "79": (123, 262144),
+            "80": (123, 393216),
+            "81": (124, 262144),
+            "82": (124, 393216),
+        }
         self.assertEqual(
-            updates["79"]["value"], preferences["AppleSymbolicHotKeys"]["79"]["value"]
+            self.module.arrow_shortcut_updates({}),
+            {key: {"enabled": False} for key in defaults},
         )
-        self.assertIs(preferences["AppleSymbolicHotKeys"]["79"]["enabled"], True)
-        self.assertEqual(
-            self.module.space_shortcut_updates({}).keys(),
-            self.module.SPACE_SHORTCUTS.keys(),
-        )
+        # A customized native chord still conflicts if it uses another arrow.
+        for key in defaults:
+            for keycode, modifiers in defaults.values():
+                with self.subTest(key=key, keycode=keycode, modifiers=modifiers):
+                    entry = {
+                        "enabled": True,
+                        "value": {
+                            "parameters": [65535, keycode, modifiers],
+                            "type": "standard",
+                        },
+                    }
+                    updates = self.module.arrow_shortcut_updates(
+                        {"AppleSymbolicHotKeys": {key: entry}}
+                    )
+                    self.assertEqual(updates[key], {**entry, "enabled": False})
 
     def test_native_writes_merge_individual_entries(self):
         import plistlib
@@ -652,7 +714,7 @@ class NativeShortcutsTest(unittest.TestCase):
             run.return_value.stdout = plistlib.dumps(preferences)
             self.module.main()
         calls = run.call_args_list
-        self.assertEqual(len(calls), 5)
+        self.assertEqual(len(calls), 9)
         self.assertEqual(
             calls[0].args[0], [self.module.DEFAULTS, "export", self.module.DOMAIN, "-"]
         )
@@ -668,7 +730,7 @@ class NativeShortcutsTest(unittest.TestCase):
                     "-dict-add",
                 ],
             )
-            self.assertIn(command[5], self.module.SPACE_SHORTCUTS)
+            self.assertIn(command[5], self.module.ARROW_SHORTCUTS)
             xml = ('<plist version="1.0">' + command[6] + "</plist>").encode()
             self.assertEqual(plistlib.loads(xml), {"enabled": False})
 

@@ -42,6 +42,11 @@ Magician uses nix-darwin with integrated Home Manager, not a standalone Home
 Manager profile. It expects an Apple Silicon Mac, the existing `nuno` account,
 and this checkout at `/Users/nuno/projects/personal/.dotfiles`.
 
+The repository directory and flake target remain `magician`. macOS displays
+`Nuno's MacBook Air`, with `nunos-macbook-air` as the hostname and
+`nunos-macbook-air.local` for Bonjour. The `nx-switch` abbreviation explicitly
+targets `.#magician`, independently of the hostname.
+
 Before the first switch:
 
 - Install native Apple Silicon [Homebrew](https://brew.sh) under `/opt/homebrew`.
@@ -72,6 +77,18 @@ Subsequent switches update both the system and home configuration:
 ```sh
 sudo darwin-rebuild switch --flake .#magician
 ```
+
+After switching, verify the device name in Tailscale. If it retains an old name
+or has an explicit hostname override, update the existing device without
+logging out or registering a new one:
+
+```sh
+sudo tailscale set --hostname=nunos-macbook-air
+```
+
+An administratively overridden machine name in Tailscale's admin console must
+also be updated there. If Tailscale reports `NeedsLogin`, authenticate before
+checking its advertised name.
 
 Do not also run `home-manager switch` for Magician. Retain the previous standalone
 generation until the integrated configuration is verified; inspect the old profile
@@ -110,9 +127,10 @@ before manually removing obsolete packages or profile entries.
   Karabiner translates that physical shortcut to an internal chord, so
   **Control+Shift+S** can mean Save As in applications. System Settings shows the
   internal screenshot chord (Control+Option+Command+Shift+S). Native Space
-  switching on **Control+Left/Right** (and Shift variants) is disabled so apps
-  receive word-navigation/selection keys. Customized Space chords that no longer
-  use these combinations and all unrelated symbolic shortcuts are preserved.
+  switching on **Control+Left/Right** and Mission Control/App Exposé on
+  **Control+Up/Down** (including Shift variants) are disabled so apps receive
+  navigation/selection keys. Customized chords that no longer use these
+  combinations and all unrelated symbolic shortcuts are preserved.
 - Core GUI apps (Ghostty, Firefox, Chrome, 1Password, AeroSpace, Karabiner-Elements)
   belong to Homebrew. Other
   Nix-managed app bundles remain in `~/Applications/Home Manager Apps`. Remove any
@@ -161,8 +179,9 @@ Apple keyboards—retain their original modifier layout.
 
 The shortcuts below use **logical modifier names**, not the built-in keycaps.
 For example, on the built-in keyboard **Option+H** focuses left,
-**Fn+V** pastes, **Fn+Backspace** deletes a word, and **Command+H** is Alt+H
-for tmux. Native right-Option accents use the key labelled **right Command**.
+**Fn+V** pastes in GUI apps (**Fn+Shift+V** in terminals), **Fn+Backspace**
+deletes a word, and **Command+H** is Alt+H for tmux. Native right-Option accents
+use the key labelled **right Command**.
 The modifier swaps do not change synthesized Compose accents or application
 shortcuts back into their physical counterparts.
 
@@ -212,16 +231,17 @@ force-tile is **Option+Fn+Shift+Space** after Fn detection.
 
 #### Text editing
 
-- **Control+V** pastes in local apps, including terminals. Control+Shift+V also
-  pastes. In terminals, **Control+Alt+V** sends raw Control+V for Vim visual block
-  or quoted insert, and **Control+Shift+C** copies.
+- **Control+V** pastes in local GUI apps. In terminals it stays raw Control+V
+  for Vim visual block or quoted insert; **Control+Shift+V** pastes and
+  **Control+Shift+C** copies. Control+Shift+V also pastes in local GUI apps.
 - Outside terminals, Control+A/B/C/F/G/I/L/N/O/P/Q/R/S/T/U/W/X/Z (and their Shift
   variants) become the corresponding native Command shortcuts. Menus continue
   to display the native Command labels. Terminal Control+C, Control+A,
   Control+R, Control+Z, etc. are deliberately preserved for shell/editor use.
 - **Control+Backspace** deletes the preceding word: native Option+Backspace in
-  GUI apps, left-Option+Backspace in terminals. Left Option still serves tmux;
-  right Option remains available for native macOS accents.
+  GUI apps, Control+H in terminals for the existing Fish insert-mode and Vim
+  insert-mode mappings. Left Option still serves tmux; right Option remains
+  available for native macOS accents.
 
 Additional **GUI-only** editing shortcuts:
 
@@ -253,8 +273,9 @@ Terminals keep their own Ctrl-arrow, Home/End, selection and forward-delete
 escape sequences instead of receiving GUI Command-arrow/Option-arrow events.
 This preserves Fish, tmux and Vim controls (including terminal Control+Y yank);
 clipboard and Control+Backspace retain the explicit behavior described above.
-The standard native Space-switching shortcuts are disabled during activation
-by `hosts/magician/macos-shortcuts.py`; it merges only the affected entries and
+The standard native Mission Control, App Exposé and Space-switching Ctrl-arrow
+shortcuts (including Shift variants) are disabled during activation by
+`hosts/magician/macos-shortcuts.py`; it merges only the affected entries and
 preserves their stored parameters. Those native shortcuts can be restored in
 System Settings > Keyboard > Keyboard Shortcuts > Mission Control if needed.
 
@@ -314,12 +335,14 @@ Check Spotlight app discovery, CommitMono, Fish/tmux, left-Option tmux bindings,
 clipboard integration, Touch ID for `sudo` inside tmux, Git/Jujutsu work identity,
 Keychain/GitHub authentication, the screenshot shortcut, and sleep/wake behavior.
 Also test all ten workspace shortcuts, different visible workspaces on two
-monitors, sending a window/workspace to the other monitor, Ctrl+V versus Cmd+V,
-Ctrl+Backspace, terminal Ctrl+C/tmux keys, and **á À â ã õ ç Ç** in a browser and
-Ghostty. Test the built-in modifier swaps, including Fn detection/fallback,
-and confirm an external keyboard retains its modifier layout. Test word/line/
+monitors, sending a window/workspace to the other monitor, GUI Ctrl+V versus
+terminal Ctrl+V/Ctrl+Shift+V, Ctrl+Backspace, terminal Ctrl+C/tmux keys, and
+**á À â ã õ ç Ç** in a browser and Ghostty. Test the built-in modifier swaps,
+including Fn detection/fallback, and confirm an external keyboard retains its
+modifier layout. Test word/line/
 document navigation and Shift-selection in a GUI text field, and verify that
-terminal Ctrl-arrow reaches the shell/TUI without changing native desktops.
+terminal Ctrl-arrow reaches the shell/TUI without opening Mission Control/App
+Exposé or changing native desktops.
 Check a single Cmd+Backspace closes only one disposable window, that holding
 the key does not close more, and that floating toggles both ways on the same
 window. Also check force-tile and a pending Compose prefix followed by a WM
