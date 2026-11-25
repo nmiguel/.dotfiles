@@ -56,7 +56,7 @@ in
       settings = {
         user = identity;
         revset-aliases."branch(to)" = "heads(::to & bookmarks())";
-        revsets.log = "builtin_log() | ancestors(@, 6)";
+        revsets.log = "builtin_log() & (::@ | ancestors(heads(mutable()), 3) | immutable())";
         ui = {
           default-command = "log";
         };
