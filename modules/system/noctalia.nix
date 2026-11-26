@@ -43,12 +43,6 @@ in
         systemd.enable = true;
       };
 
-      # The runtime include must exist even if the shell starts before Hyprland
-      # has detected its monitor roles. touch preserves an existing mapping.
-      systemd.user.services.noctalia.Service.ExecStartPre = [
-        "${pkgs.coreutils}/bin/touch %t/hyprland-noctalia-monitor-roles.toml"
-      ];
-
       # GUI overrides load after ~/.config/noctalia/*.toml. Keep them writable
       # and repo-backed without tracking clipboard history or other runtime state.
       home.file."${config.xdg.stateHome}/noctalia/settings.toml".source =

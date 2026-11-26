@@ -66,11 +66,7 @@ end)
 hl.bind(mod .. " + SHIFT + F", hl.dsp.window.fullscreen({ mode = "fullscreen" }))
 
 hl.bind(mod .. " + M", hl.dsp.workspace.move({ monitor = "+1" }))
-hl.bind(mod .. " + S", function()
-	if vars.monitor_main and vars.monitor_aux and vars.monitor_main ~= vars.monitor_aux then
-		hl.dispatch(hl.dsp.workspace.swap_monitors({ monitor1 = vars.monitor_main, monitor2 = vars.monitor_aux }))
-	end
-end)
+hl.bind(mod .. " + S", hl.dsp.workspace.swap_monitors({ monitor1 = vars.monitor_main, monitor2 = vars.monitor_aux }))
 hl.bind(
 	mod .. " + SHIFT + S",
 	hl.dsp.exec_cmd('grim -g "$(slurp -d)" - | satty -f - -o "~/Pictures/Screenshots/%Y%m%d_%H%M%S.png"')

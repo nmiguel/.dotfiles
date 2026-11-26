@@ -20,11 +20,11 @@ local MAIN_APPS = {
 		name = "startup-ghostty",
 		match = { class = "^(com\\.mitchellh\\.ghostty)$" },
 		workspace = "1",
-		monitor = "monitor_main",
+		monitor = vars.monitor_main,
 		command = vars.terminal,
 		silent = false,
 	},
-	{ command = vars.browser, workspace = "2", monitor = "monitor_aux" },
+	{ command = vars.browser, workspace = "2", monitor = vars.monitor_aux },
 }
 
 local ROUTED_APPS = {
@@ -32,21 +32,21 @@ local ROUTED_APPS = {
 		name = "startup-steam",
 		match = { class = "^(steam)$" },
 		workspace = "5",
-		monitor = "monitor_main",
+		monitor = vars.monitor_main,
 		command = "setpriv --ambient-caps -all steam",
 	},
 	{
 		name = "startup-youtube-music",
 		match = { class = "^(com.github.th-ch.youtube-music)$" },
 		workspace = "3",
-		monitor = "monitor_aux",
+		monitor = vars.monitor_aux,
 		command = "pear-desktop",
 	},
 	{
 		name = "startup-whatsapp",
 		match = { initial_title = "^(web\\.whatsapp\\.com.*)$" },
 		workspace = "3",
-		monitor = "monitor_aux",
+		monitor = vars.monitor_aux,
 		command = "chromium --app=https://web.whatsapp.com",
 	},
 	{
@@ -54,7 +54,7 @@ local ROUTED_APPS = {
 		-- match   = { initial_title = "^(claude.ai_/)$" },
 		match = { title = "^(ChatGPT)$" },
 		workspace = "6",
-		monitor = "monitor_aux",
+		monitor = vars.monitor_aux,
 		-- command = "chromium --app=https://claude.ai",
 		command = "chromium --app=https://chatgpt.com",
 		delay = 1500,
@@ -71,11 +71,11 @@ local function launch_routed(app)
 		name = app.name,
 		match = app.match,
 		workspace = workspace,
-		monitor = vars[app.monitor],
+		monitor = app.monitor,
 	})
 	hl.exec_cmd(app.command, {
 		workspace = workspace,
-		monitor = vars[app.monitor],
+		monitor = app.monitor,
 	})
 	hl.timer(function()
 		rule:set_enabled(false)
@@ -93,7 +93,7 @@ hl.on("hyprland.start", function()
 		if app.match then
 			launch_routed(app)
 		else
-			hl.exec_cmd(app.command, { workspace = app.workspace, monitor = vars[app.monitor] })
+			hl.exec_cmd(app.command, { workspace = app.workspace, monitor = app.monitor })
 		end
 	end
 	for _, app in ipairs(ROUTED_APPS) do

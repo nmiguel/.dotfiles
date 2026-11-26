@@ -1,3 +1,7 @@
+local vars = require("config.vars")
+
+hl.config({ cursor = { default_monitor = vars.monitor_main } })
+
 hl.config({ dwindle = {
 	smart_split = false,
 } })
@@ -24,6 +28,16 @@ hl.config({
 		-- focus_fit_method = 0,
 	},
 })
+
+hl.workspace_rule({ workspace = string.format("m[%s]", vars.monitor_aux), layout_opts = { direction = "up" } })
+
+for _, workspace in ipairs({ 1, 4, 5 }) do
+	hl.workspace_rule({ workspace = tostring(workspace), monitor = vars.monitor_main })
+end
+
+for _, workspace in ipairs({ 2, 3, 6 }) do
+	hl.workspace_rule({ workspace = tostring(workspace), monitor = vars.monitor_aux })
+end
 
 -- cursor {
 --     no_warps = true,

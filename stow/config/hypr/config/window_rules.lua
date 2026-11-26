@@ -1,4 +1,4 @@
-local monitors = require("config.monitors")
+local vars = require("config.vars")
 
 hl.window_rule({
 	name = "noctalia-settings",
@@ -148,16 +148,14 @@ apply_tag("games", {
 	{ initial_title = "^(Godot)$" },
 })
 
-monitors.on_changed(function(main)
-	tagged_rule("games", {
-		workspace = "8",
-		no_blur = true,
-		fullscreen = true,
-		fullscreen_state = "3 3",
-		opacity = "1 1",
-		monitor = main,
-	})
-end)
+tagged_rule("games", {
+	workspace = "8",
+	no_blur = true,
+	fullscreen = true,
+	fullscreen_state = "3 3",
+	opacity = "1 1",
+	monitor = vars.monitor_main,
+})
 
 -- Game Stores
 apply_tag("gamestore", {

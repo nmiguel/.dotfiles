@@ -1,9 +1,6 @@
 # Noctalia 5.1: DMS's layout and theme, using native widgets and services.
 # Every root-level TOML file is loaded; this is the curated configuration layer.
 
-[include]
-files = [ "$XDG_RUNTIME_DIR/hyprland-noctalia-monitor-roles.toml" ]
-
 [bar.default]
 enabled = false
 position = "top"
@@ -25,10 +22,11 @@ start = [ "session", "launcher", "cpu", "ram", "group:network" ]
 center = [ "taskbar" ]
 end = [ "tray", "weather", "notifications", "group:controls", "clock" ]
 
-# Connector matches and enabled states come from Hyprland's runtime include.
-[bar.default.monitor.main]
+[bar.default.monitor.DP-3]
+enabled = true
 
-[bar.default.monitor.aux]
+[bar.default.monitor.DP-2]
+enabled = true
 start = [ "cpu", "ram", "gpu" ]
 center = [ "media", "taskbar" ]
 end = [ "volume", "notifications", "clock" ]
@@ -182,11 +180,11 @@ enabled = false
 
 [notification]
 enable_daemon = true
-monitors = [ "DP-3" ]
+monitors = [ "DP-2" ]
 background_opacity = 0.93
 
 [osd]
-monitors = [ "DP-3" ]
+monitors = [ "DP-2" ]
 position = "top_center"
 
 [osd.kinds]
@@ -196,7 +194,7 @@ brightness = false
 power_profile = true
 
 [lockscreen]
-monitors = [ "DP-2" ]
+monitors = [ "DP-3" ]
 lock_before_suspend = true
 
 [lockscreen_widgets]
@@ -211,5 +209,5 @@ transition_on_startup = true
 [wallpaper.default]
 path = "/home/nomig/Pictures/Wallpapers/Green Forest.jpg"
 
-[wallpaper.monitor.DP-3]
+[wallpaper.monitor.DP-2]
 directory = "/home/nomig/Pictures/Wallpapers/vertical"

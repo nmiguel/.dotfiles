@@ -1,5 +1,4 @@
 require("config.monitors")
-require("config.noctalia")
 require("config.keybinds")
 require("config.env")
 require("config.startup")
