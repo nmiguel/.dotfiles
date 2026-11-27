@@ -35,7 +35,6 @@ in
 
     environment.systemPackages = with pkgs; [
       hyprland
-      hyprland-qtutils
     ];
 
     # Drive the home-manager side from here so the whole shell toggles as a unit.

@@ -162,26 +162,6 @@
         "type": "github"
       }
     },
-    "opencode": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1793711637,
-        "narHash": "sha256-fyI6a5Nz3BCFh5j+S/FbNHvnxTWvpE48RL3o+mBrg4I=",
-        "owner": "anomalyco",
-        "repo": "opencode",
-        "rev": "6d1c444b8c53da667b51ed45b0a7c0aca1174674",
-        "type": "github"
-      },
-      "original": {
-        "owner": "anomalyco",
-        "repo": "opencode",
-        "type": "github"
-      }
-    },
     "root": {
       "inputs": {
         "dank-calculator": "dank-calculator",
@@ -190,7 +170,6 @@
         "neovim-nightly-overlay": "neovim-nightly-overlay",
         "nix-darwin": "nix-darwin",
         "nixpkgs": "nixpkgs_2",
-        "opencode": "opencode",
         "sops-nix": "sops-nix"
       }
     },

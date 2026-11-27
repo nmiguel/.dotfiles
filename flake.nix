@@ -23,12 +23,6 @@
       url = "github:nix-community/neovim-nightly-overlay";
     };
 
-    opencode = {
-      url = "github:anomalyco/opencode";
-      # url = "github:anomalyco/opencode/164eb20ffefb7fe099fcd0653b9d37626bfdbb8b";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
     dms-volume-mixer = {
       url = "github:cwelsys/dms-volume-mixer";
       flake = false;
@@ -52,7 +46,7 @@
     let
       linuxSystem = "x86_64-linux";
       darwinSystem = "aarch64-darwin";
-      overlaysFor = system: [
+      overlays = [
         (_final: prev: {
           tmux = prev.tmux.overrideAttrs (
             finalAttrs: _previousAttrs: {
@@ -66,22 +60,6 @@
             }
           );
         })
-        (_final: _prev: {
-          opencode =
-            let
-              package = inputs.opencode.packages.${system}.default;
-            in
-            # Dependency hash for this revision with our followed nixpkgs toolchain.
-            # Keep the workaround scoped so future OpenCode updates use upstream hashes.
-            if system == darwinSystem && inputs.opencode.rev == "6d1c444b8c53da667b51ed45b0a7c0aca1174674" then
-              package.override {
-                node_modules = package.node_modules.override {
-                  hash = "sha256-/m2P7uU1zXAQrTQfA4gyNOCs7Kme/G7jU6DSz9GNr0U=";
-                };
-              }
-            else
-              package;
-        })
       ];
     in
     {
@@ -93,7 +71,7 @@
         modules = [
           ./hosts/tower
 
-          { nixpkgs.overlays = overlaysFor linuxSystem; }
+          { nixpkgs.overlays = overlays; }
 
           home-manager.nixosModules.home-manager
         ];
@@ -105,7 +83,7 @@
         modules = [
           ./hosts/chariot
 
-          { nixpkgs.overlays = overlaysFor linuxSystem; }
+          { nixpkgs.overlays = overlays; }
 
           home-manager.nixosModules.home-manager
         ];
@@ -118,7 +96,7 @@
         pkgs = import nixpkgs {
           system = linuxSystem;
           config.allowUnfree = true;
-          overlays = overlaysFor linuxSystem;
+          inherit overlays;
         };
         extraSpecialArgs = { inherit inputs; };
         modules = [ ./hosts/hermit/home.nix ];
@@ -133,7 +111,7 @@
 
           {
             nixpkgs.hostPlatform = darwinSystem;
-            nixpkgs.overlays = overlaysFor darwinSystem;
+            nixpkgs.overlays = overlays;
           }
 
           home-manager.darwinModules.home-manager

@@ -1,7 +1,7 @@
-config_version = 15
+config_version = 16
 
 [bar.default]
-capsule_fill = "surface_variant"
+capsule_fill = "surface_container"
 capsule_group = []
 capsule_opacity = 0.4999999888241291
 end = [ "tray", "weather", "notifications", "clock" ]
@@ -21,7 +21,7 @@ start = [ "session", "launcher", "cpu", "ram", "network_rx", "network_tx" ]
         accordion = false
         accordion_direction = "end"
         enabled = true
-        fill = "surface_variant"
+        fill = "surface_container"
         id = "g1"
         members = [ "cpu", "ram", "spacer_3", "gpu" ]
         opacity = 0.0
@@ -36,7 +36,7 @@ start = [ "session", "launcher", "cpu", "ram", "network_rx", "network_tx" ]
         accordion = false
         accordion_direction = "end"
         enabled = true
-        fill = "surface_variant"
+        fill = "surface_container"
         id = "g1"
         members = [ "cpu", "ram", "network_rx", "spacer_2", "network_tx" ]
         opacity = 0.5
@@ -76,7 +76,7 @@ widget_order = [ "lockscreen-login-box@DP-3", "lockscreen-login-box@DP-2" ]
     type = "login_box"
 
         [lockscreen_widgets.widget."lockscreen-login-box@DP-2".settings]
-        background_color = "surface_variant"
+        background_color = "surface_container"
         background_opacity = 0.88
         background_radius = 12.0
         center_password_text = false
@@ -104,7 +104,7 @@ widget_order = [ "lockscreen-login-box@DP-3", "lockscreen-login-box@DP-2" ]
     type = "login_box"
 
         [lockscreen_widgets.widget."lockscreen-login-box@DP-3".settings]
-        background_color = "surface_variant"
+        background_color = "surface_container"
         background_opacity = 0.88
         background_radius = 12.0
         center_password_text = false
