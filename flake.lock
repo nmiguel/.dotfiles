@@ -16,6 +16,22 @@
         "type": "github"
       }
     },
+    "dank-qml-common": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1795893148,
+        "narHash": "sha256-Dz2T8v1bbcTynRxiV1A1LgM0Xvj0o17xVd3NqJvJiqA=",
+        "owner": "duxlabs-dev",
+        "repo": "dux-qml-common",
+        "rev": "b49d077946e3e25f2bd7b0fc389e3bee07fb1dbc",
+        "type": "github"
+      },
+      "original": {
+        "owner": "duxlabs-dev",
+        "repo": "dux-qml-common",
+        "type": "github"
+      }
+    },
     "dms-volume-mixer": {
       "flake": false,
       "locked": {
@@ -29,6 +45,66 @@
       "original": {
         "owner": "cwelsys",
         "repo": "dms-volume-mixer",
+        "type": "github"
+      }
+    },
+    "dux-qt-base": {
+      "inputs": {
+        "nixpkgs": [
+          "dux-shell",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1795884140,
+        "narHash": "sha256-XhDnipbruT9Fs6FShVNpUNBIlC0Vs6Ebs6KSFv/xuRo=",
+        "owner": "duxlabs-dev",
+        "repo": "dux-qt-base",
+        "rev": "053a45d0df74dfc4e0cf47e358b7448c8a0b75d8",
+        "type": "github"
+      },
+      "original": {
+        "owner": "duxlabs-dev",
+        "repo": "dux-qt-base",
+        "type": "github"
+      }
+    },
+    "dux-shell": {
+      "inputs": {
+        "dank-qml-common": "dank-qml-common",
+        "dux-qt-base": "dux-qt-base",
+        "flake-compat": "flake-compat",
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796000913,
+        "narHash": "sha256-rK5JIVhy9+krRmURLqGHG67s+ZRUD3XfRrNIZd5M0sw=",
+        "owner": "duxlabs-dev",
+        "repo": "dux-shell",
+        "rev": "f1cb53422ff521ca65c8d0368eeca434f147a089",
+        "type": "github"
+      },
+      "original": {
+        "owner": "duxlabs-dev",
+        "repo": "dux-shell",
+        "type": "github"
+      }
+    },
+    "flake-compat": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1767039857,
+        "narHash": "sha256-vNpUSpF5Nuw8xvDLj2KCwwksIbjua2LZCqhV1LNRDns=",
+        "owner": "NixOS",
+        "repo": "flake-compat",
+        "rev": "5edf11c44bc78a0d334f6334cdaf7d60d732daab",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "repo": "flake-compat",
         "type": "github"
       }
     },
@@ -166,6 +242,7 @@
       "inputs": {
         "dank-calculator": "dank-calculator",
         "dms-volume-mixer": "dms-volume-mixer",
+        "dux-shell": "dux-shell",
         "home-manager": "home-manager",
         "neovim-nightly-overlay": "neovim-nightly-overlay",
         "nix-darwin": "nix-darwin",

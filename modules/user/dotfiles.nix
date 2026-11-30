@@ -27,6 +27,7 @@ let
         "ghostty"
         "opencode"
         "starship.toml"
+        "dms" # Linked file by file by modules/system/dux.nix.
       ])
     ) (builtins.attrNames (builtins.readDir configDir))
     ++ [ "nvim" ]

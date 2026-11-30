@@ -9,7 +9,7 @@ hl.bind(mod .. " + V", hl.dsp.window.float())
 hl.bind(mod .. " + B", hl.dsp.exec_cmd(vars.browser))
 
 -- Which desktop shell is active is decided in the NixOS config
--- (systemSettings.dms.enable / noctalia.enable), which writes the name to
+-- (systemSettings.dux.enable / noctalia.enable), which writes the name to
 -- /etc/hypr/shell.lua. The file is absent
 -- when no shell is enabled, so guard the dofile.
 local ok, shell = pcall(dofile, "/etc/hypr/shell.lua")
@@ -20,10 +20,13 @@ end
 local clipboard_cmd
 local mixer_cmd
 
-if shell == "dms" then
+if shell == "dux" then
+	-- Dux Shell still ships its CLI as `dms`.
 	hl.bind(mod .. " + Space", hl.dsp.exec_cmd("dms ipc call spotlight toggle"))
 	hl.bind(mod .. " + Comma", hl.dsp.exec_cmd("dms ipc call settings focusOrToggle"))
 	hl.bind(mod .. " + R", hl.dsp.exec_cmd("dms ipc call powermenu toggle"))
+	clipboard_cmd = "dms ipc call clipboard toggle"
+	mixer_cmd = "dms ipc call widget toggle volumeMixer"
 elseif shell == "noctalia" then
 	hl.bind(mod .. " + Space", hl.dsp.exec_cmd("noctalia msg panel-toggle launcher"))
 	hl.bind(mod .. " + Comma", hl.dsp.exec_cmd("noctalia msg settings-toggle"))

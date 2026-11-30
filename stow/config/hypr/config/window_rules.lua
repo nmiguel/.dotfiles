@@ -18,6 +18,24 @@ hl.layer_rule({
 	blur_popups = true,
 })
 
+hl.window_rule({
+	name = "dux-windows",
+	match = { class = "^dev\\.duxlabs\\.shell$" },
+	float = true,
+	size = { 1080, 920 },
+})
+
+hl.layer_rule({
+	name = "dux",
+	match = {
+		namespace = "^dms:(bar|notification-popup|dock|popout|control-center|osd|toast|spotlight|launcher|power-menu|clipboard-popout|dash)$",
+	},
+	no_anim = true,
+	ignore_alpha = 0.5,
+	blur = true,
+	blur_popups = true,
+})
+
 local suppressMaximizeRule = hl.window_rule({
 	-- Ignore maximize requests from all apps. You'll probably like this.
 	name = "suppress-maximize-events",

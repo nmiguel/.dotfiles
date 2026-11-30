@@ -21,7 +21,8 @@ in
   modules.games.enable = true;
 
   systemSettings = {
-    noctalia.enable = true;
+    # Desktop shell: flip to `noctalia.enable = true;` to go back.
+    dux.enable = true;
     fonts.enable = true;
     hyprland.enable = true;
     sddm.enable = true;

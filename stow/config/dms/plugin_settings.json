@@ -1,0 +1,11 @@
+{
+  "calculator": {
+    "enabled": true,
+    "noTrigger": true,
+    "trigger": ""
+  },
+  "volumeMixer": {
+    "enabled": true,
+    "showDeviceSelector": false
+  }
+}

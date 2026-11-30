@@ -1,0 +1,17 @@
+{
+  "wallpaperPath": "/home/nomig/Pictures/Wallpapers/Green Forest.jpg",
+  "weatherLocation": "Lisbon, Portugal",
+  "weatherCoordinates": "38.7223,-9.1393",
+  "hiddenTrayIds": [
+    "easyeffects"
+  ],
+  "dockPins": {
+    "dock": [
+      "firefox",
+      "1password",
+      "steam",
+      "com.mitchellh.ghostty"
+    ]
+  },
+  "configVersion": 8
+}

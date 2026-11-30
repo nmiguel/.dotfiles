@@ -23,6 +23,13 @@
       url = "github:nix-community/neovim-nightly-overlay";
     };
 
+    # Dux Shell (formerly DankMaterialShell), tracked from upstream's default
+    # branch for the newest release; bump with `nix flake update dux-shell`.
+    dux-shell = {
+      url = "github:duxlabs-dev/dux-shell";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     dms-volume-mixer = {
       url = "github:cwelsys/dms-volume-mixer";
       flake = false;
