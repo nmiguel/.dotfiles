@@ -1,0 +1,58 @@
+[general]
+# Session services already start the selected shell and desktop portals.
+autostart = [
+  # Umbriel has no window-open hook; this follows window events to size a PiP's
+  # neighbour, as Hyprland's window.open callback does.
+  "umbriel-tower watch",
+  "thunar --daemon",
+  "ghostty",
+  "firefox",
+  "setpriv --ambient-caps -all steam",
+  "pear-desktop",
+  "chromium --app=https://web.whatsapp.com",
+  "sleep 1.5; chromium --app=https://chatgpt.com",
+]
+
+# Startup-only placement leaves later terminals and Firefox windows free.
+# Umbriel defines at_startup as the first 60 seconds (Hyprland used 30).
+[[window_rule]]
+match.app_id = '^com\.mitchellh\.ghostty$'
+match.at_startup = true
+default_workspace = "1"
+default_output = "DP-3"
+default_focused = true
+
+[[window_rule]]
+match.app_id = '^([Ff]irefox|org\.mozilla\.firefox)$'
+match.at_startup = true
+default_workspace = "2"
+default_output = "DP-2"
+default_focused = false
+
+[[window_rule]]
+match.app_id = '^[Ss]team$'
+match.at_startup = true
+default_workspace = "5"
+default_output = "DP-3"
+default_focused = false
+
+[[window_rule]]
+match.app_id = '^com\.github\.th-ch\.youtube-music$'
+match.at_startup = true
+default_workspace = "3"
+default_output = "DP-2"
+default_focused = false
+
+[[window_rule]]
+match.title = '^web\.whatsapp\.com.*$'
+match.at_startup = true
+default_workspace = "3"
+default_output = "DP-2"
+default_focused = false
+
+[[window_rule]]
+match.title = '^ChatGPT$'
+match.at_startup = true
+default_workspace = "6"
+default_output = "DP-2"
+default_focused = false

@@ -1,0 +1,142 @@
+# Later rules win. Keep application-specific opacity after the focus rules.
+[[window_rule]]
+opacity = 0.95
+blur = true
+blur_popups = true
+
+[[window_rule]]
+match.is_focused = true
+opacity = 0.98
+
+# Fill the available area while alone; restore the 50% default when another
+# column arrives. Additional windows keep their 50% extent in the strip.
+[[window_rule]]
+match.layout = "scrolling"
+match.is_alone = true
+default_maximize = true
+
+[[window_rule]]
+match.app_id = ['^dev\.duxlabs\.shell$', '^dev\.noctalia\.Noctalia$']
+default_floating = true
+default_floating_size_px = { width = 1080, height = 920 }
+
+# Music and messaging share workspace 3 on the portrait monitor.
+[[window_rule]]
+match.app_id = ['^Spotify$', '^com\.github\.th-ch\.youtube-music$', '^([Dd]iscord|[Ww]ebCord|[Vv]esktop|[Ff]erdium)$', '^([Ww]hatsapp-for-linux|ZapZap|com\.rtosta\.zapzap)$', '^(org\.telegram\.desktop|io\.github\.tdesktop_x64\.TDesktop|teams-for-linux)$', '^chrome-web\.whatsapp\.com__-Default$']
+default_workspace = "3"
+default_focused = false
+opacity = 1.0
+
+[[window_rule]]
+match.title = '^web\.whatsapp\.com.*$'
+default_workspace = "3"
+default_focused = false
+opacity = 1.0
+
+[[window_rule]]
+match.app_id = '^chrome-chatgpt\.com__-Default$'
+default_workspace = "6"
+default_focused = false
+
+[[window_rule]]
+match.title = '.*[Cc]hat[Gg][Pp][Tt].*'
+default_workspace = "6"
+default_focused = false
+
+# Steam's library is workspace 5; actual games are fullscreen on main / 8.
+[[window_rule]]
+match.app_id = ['^([Ss]team)$', '^com\.heroicgameslauncher\.hgl$']
+default_workspace = "5"
+default_focused = false
+
+[[window_rule]]
+match.title = '^([Ll]utris)$'
+default_workspace = "5"
+default_focused = false
+
+[[window_rule]]
+match.app_id = ['^gamescope$', '^steam_app_\d+$', '^Terraria\.bin\.x86_64$']
+default_workspace = "8"
+default_output = "DP-3"
+default_fullscreen = true
+default_focused = true
+blur = false
+opacity = 1.0
+
+[[window_rule]]
+match.title = '^Godot$'
+default_workspace = "8"
+default_output = "DP-3"
+default_fullscreen = true
+default_focused = true
+blur = false
+opacity = 1.0
+
+[[window_rule]]
+match.app_id = '^([Tt]hunar|org\.gnome\.Nautilus|[Pp]cmanfm-qt|app\.drey\.Warp)$'
+opacity = 1.0
+
+[[window_rule]]
+match.app_id = '^([Mm]pv|vlc)$'
+blur = false
+opacity = 1.0
+
+# Wallpaper tools and settings windows at 70% of the usable output.
+[[window_rule]]
+match.app_id = ['^[Ww]aytrogen$', '^(wihotspot(-gui)?|[Bb]aobab|org\.gnome\.[Bb]aobab|gnome-disks)$', '^(file-roller|org\.gnome\.FileRoller|nm-applet|nm-connection-editor|blueman-manager)$', '^(pavucontrol|org\.pulseaudio\.pavucontrol|com\.saivert\.pwvucontrol|qt5ct|qt6ct|[Yy]ad)$', '^(xdg-desktop-portal-gtk|org\.kde\.polkit-kde-authentication-agent-1|[Rr]ofi)$']
+default_floating = true
+default_floating_size = { width = 0.7, height = 0.7 }
+
+[[window_rule]]
+match.title = ['^ROG Control$', '^Kvantum Manager$']
+default_floating = true
+default_floating_size = { width = 0.7, height = 0.7 }
+
+[[window_rule]]
+match.app_id = '^(gnome-system-monitor|org\.gnome\.SystemMonitor|io\.missioncenter\.MissionCenter|evince|eog|org\.gnome\.Loupe)$'
+default_floating = true
+
+[[window_rule]]
+match.app_id = '^(blueberry\.py|Impala|Wiremix|org\.gnome\.NautilusPreviewer|com\.gabm\.satty|Omarchy|About|TUI\.float)$'
+default_floating = true
+default_floating_size = { width = 0.8, height = 0.8 }
+default_position = { anchor = "center", x = 0, y = 0 }
+opacity = 1.0
+
+[[window_rule]]
+match.app_id = '^(xdg-desktop-portal-gtk|sublime_text|DesktopEditors)$'
+match.title = '^(Open.*Files?|Save.*Files?|Save.*As|All Files|Save)$'
+attach_to_parent = false
+default_floating = true
+default_floating_size = { width = 0.8, height = 0.8 }
+default_position = { anchor = "center", x = 0, y = 0 }
+opacity = 1.0
+
+[[window_rule]]
+match.app_id = '^([Tt]hunar)$'
+match.title = '^Rename .*$'
+attach_to_parent = false
+default_floating = true
+default_floating_size_px = { width = 400, height = 140 }
+opacity = 1.0
+
+[[window_rule]]
+match.app_id = '^qalculate-gtk$'
+default_floating = true
+default_floating_size_px = { width = 400, height = 140 }
+opacity = 1.0
+
+# Picture-in-Picture is an ordinary tile, as in Hyprland, where `pin` only affects
+# floating windows. It opens without taking focus.
+[[window_rule]]
+match.title = '^Picture-in-Picture$'
+default_focused = false
+opacity = 1.0
+
+# On DP-2 the lane is as tall as a 16:9 video is at the lane's 1138 px width.
+# `umbriel-tower watch` (startup.toml) then moves the lane above its only
+# neighbour, applies the same ratio and gives the neighbour the rest of the strip.
+[[window_rule]]
+match.title = '^Picture-in-Picture$'
+match.output = '^DP-2$'
+default_scrolling_extent_px = 640

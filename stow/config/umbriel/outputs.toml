@@ -1,0 +1,62 @@
+# Match stow/config/hypr/config/monitors.lua, including logical positions.
+[output.DP-3]
+mode = "2560x1440@165"
+position = [1152, 608]
+scale = 1.0
+transform = "normal"
+focus_at_startup = true
+workspace_axis = "vertical"
+workspaces = "global"
+tearing = false
+
+[output.DP-2]
+mode = "2560x1440"
+position = [0, 0]
+scale = 1.25
+transform = "270"
+# Umbriel's scrolling strip is perpendicular to the workspace axis.
+workspace_axis = "horizontal"
+workspaces = "global"
+tearing = false
+
+[[workspace]]
+name = "1"
+home_output = "DP-3"
+
+[[workspace]]
+name = "2"
+home_output = "DP-2"
+
+[[workspace]]
+name = "3"
+home_output = "DP-2"
+
+[[workspace]]
+name = "4"
+home_output = "DP-3"
+
+[[workspace]]
+name = "5"
+home_output = "DP-3"
+
+[[workspace]]
+name = "6"
+home_output = "DP-2"
+
+# Hyprland leaves these unassigned; create them on demand on the focused output.
+[[workspace]]
+name = "7"
+persistent = false
+
+[[workspace]]
+name = "8"
+home_output = "DP-3"
+persistent = false
+
+[[workspace]]
+name = "9"
+persistent = false
+
+[[workspace]]
+name = "10"
+persistent = false

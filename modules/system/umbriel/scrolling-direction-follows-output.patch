@@ -1,0 +1,27 @@
+diff --git a/src/workspace/workspace_group.cpp b/src/workspace/workspace_group.cpp
+--- a/src/workspace/workspace_group.cpp
++++ b/src/workspace/workspace_group.cpp
+@@ -61,4 +61,4 @@ namespace umbriel {
+-    ResolvedLayoutConfig workspaceLayout(const Workspace& workspace, size_t index, bool preserveTransfer = true) {
++    ResolvedLayoutConfig storedWorkspaceLayout(const Workspace& workspace, size_t index, bool preserveTransfer) {
+       if (preserveTransfer && workspace.transferred()) {
+         return workspace.layoutConfig();
+       }
+@@ -73,6 +73,17 @@ namespace umbriel {
+       }
+       return resolveUnnamedWorkspaceLayout(config(), output->identity(), index);
+     }
++
++    ResolvedLayoutConfig workspaceLayout(const Workspace& workspace, size_t index, bool preserveTransfer = true) {
++      auto resolved = storedWorkspaceLayout(workspace, index, preserveTransfer);
++      // Keep workspace-owned settings, but orient the strip for its current output,
++      // including transferred and hotplug-displaced workspaces and config reloads.
++      const auto axis = resolveWorkspaceAxis(config(), workspace.group()->output()->identity());
++      resolved.scrolling.direction = axis == WorkspaceAxis::Horizontal
++          ? ScrollingDirection::Vertical
++          : ScrollingDirection::Horizontal;
++      return resolved;
++    }
+   } // namespace
+ 
+   WorkspaceGroup::WorkspaceGroup(Server& server, Output& output) : m_server(&server), m_output(&output) {

@@ -30,6 +30,13 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    # Tower's alternative compositor. Use the stable release, not nixpkgs'
+    # older pre-release snapshot. Update this tag explicitly for upgrades.
+    umbriel = {
+      url = "github:noctalia-dev/umbriel/v1.0.0";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     dms-volume-mixer = {
       url = "github:cwelsys/dms-volume-mixer";
       flake = false;

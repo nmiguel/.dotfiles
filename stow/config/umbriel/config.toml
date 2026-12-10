@@ -1,0 +1,52 @@
+# Tower: Hyprland is the source of truth; niri supplies non-conflicting extras.
+# Syntax and actions target Umbriel v1.0.0.
+[include]
+files = [
+  "/etc/umbriel/shell.toml",
+  "outputs.toml",
+  "input.toml",
+  "appearance.toml",
+  "keybinds.toml",
+  "window-rules.toml",
+  "startup.toml",
+]
+
+[general]
+mod_key = "Super"
+show_cheatsheet = false
+xwayland = true
+xwayland_primary_output = "DP-3"
+honor_restored_maximize = false
+
+[environment]
+QT_AUTO_SCREEN_SCALE_FACTOR = "1"
+QT_WAYLAND_DISABLE_WINDOWDECORATION = "1"
+GDK_SCALE = "1"
+# GTK 4.22.4 can destroy released toplevel-icon buffers again when a window
+# closes, crashing Ghostty's shared process and all of its windows. Disable
+# only that optional protocol in this session until GTK's cleanup is fixed.
+GDK_WAYLAND_DISABLE = "xdg_toplevel_icon_manager_v1"
+QT_SCALE_FACTOR = "1"
+XCURSOR_THEME = "Bibata-Modern-Classic"
+XCURSOR_SIZE = "24"
+ELECTRON_OZONE_PLATFORM_HINT = "auto"
+# Lets Firefox decode video through the NVIDIA VA-API driver.
+MOZ_DISABLE_RDD_SANDBOX = "1"
+EGL_PLATFORM = "wayland"
+
+[layout]
+mode = "scrolling"
+# Hyprland's gaps_in is per window; Umbriel's gap is between two windows. Umbriel
+# uses the same gap at the screen edges, which is Hyprland's gaps_out, so no struts.
+gap = 4
+extent_presets = [0.5, 0.985]
+
+[layout.scrolling]
+default_extent_fraction = 0.5
+center_underfull_strip = true
+
+# Niri-only conveniences, on chords unused by the Hyprland config.
+[hot_corners.top_right]
+enabled = true
+delay_ms = 250
+action = "overview-open"

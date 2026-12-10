@@ -1,5 +1,9 @@
 local vars = require("config.vars")
 
+-- A plain rule opacity multiplies active_opacity and inactive_opacity; "override"
+-- replaces them, so these windows are fully opaque whether focused or not.
+local OPAQUE = "1 override 1 override"
+
 hl.window_rule({
 	name = "noctalia-settings",
 	match = { class = "^dev\\.noctalia\\.Noctalia$" },
@@ -99,7 +103,7 @@ apply_tag("music", {
 
 tagged_rule("music", {
 	workspace = "3 silent",
-	opacity = "1 1",
+	opacity = OPAQUE,
 })
 
 hl.window_rule({
@@ -146,7 +150,7 @@ apply_tag("im", {
 
 tagged_rule("im", {
 	workspace = "3 silent",
-	opacity = "1 1",
+	opacity = OPAQUE,
 })
 
 -- AI
@@ -171,7 +175,7 @@ tagged_rule("games", {
 	no_blur = true,
 	fullscreen = true,
 	fullscreen_state = "3 3",
-	opacity = "1 1",
+	opacity = OPAQUE,
 	monitor = vars.monitor_main,
 })
 
@@ -193,7 +197,7 @@ apply_tag("file-manager", {
 })
 
 tagged_rule("file-manager", {
-	opacity = "1 1",
+	opacity = OPAQUE,
 })
 
 -- Wallpaper
@@ -217,7 +221,7 @@ apply_tag("multimedia_video", {
 
 tagged_rule("multimedia_video", {
 	no_blur = true,
-	opacity = "1 1",
+	opacity = OPAQUE,
 })
 
 -- Settings
@@ -268,7 +272,7 @@ apply_tag("floating-window", {
 tagged_rule("floating-window", {
 	float = true,
 	center = true,
-	opacity = "1 1",
+	opacity = OPAQUE,
 	size = { "monitor_w*0.8", "monitor_h*0.8" },
 })
 
@@ -282,7 +286,7 @@ apply_tag("pop-up", {
 
 tagged_rule("pop-up", {
 	float = true,
-	opacity = "1 1",
+	opacity = OPAQUE,
 	size = { 400, 140 },
 	move = { "(cursor_x-(window_w*0.5))", "(cursor_y-(window_h*0.5))" },
 	-- focus = true,
@@ -299,6 +303,6 @@ hl.window_rule({
 hl.window_rule({
 	name = "picture-in-picture",
 	match = { title = "^(Picture-in-Picture)$" },
-	opacity = "1 1",
+	opacity = OPAQUE,
 	pin = true,
 })

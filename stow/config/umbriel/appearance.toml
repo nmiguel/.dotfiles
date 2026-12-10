@@ -1,0 +1,77 @@
+[appearance]
+prefer_no_csd = true
+border_width = 3
+outer_border_width = 0
+corner_radius = 7
+opaque_fullscreen = true
+
+[appearance.title_bar]
+mode = "off"
+
+[appearance.blur]
+enabled = true
+optimized = true
+radius = 5
+passes = 3
+
+[colors]
+background = "#1a1b26"
+text_primary = "#c0caf5"
+accent_primary = "#33ccffee"
+
+[colors.border]
+focused = "#33ccffee"
+unfocused = "#12151600"
+
+# Hyprland disables the global animation node but enables these children.
+# Umbriel's master switch must stay on for its per-event settings to apply.
+[animation]
+enabled = true
+
+[animation.windows_in]
+enabled = true
+duration_ms = 150
+curve = "0.16,1.0,0.3,1.0"
+style = "popin"
+scale = 0.8
+
+[animation.windows_out]
+enabled = false
+
+[animation.windows_move]
+enabled = true
+curve = "spring:1,800"
+
+[animation.windows_resize]
+enabled = true
+curve = "spring:1,800"
+
+[animation.workspaces]
+enabled = true
+curve = "spring:2,2000"
+
+[animation.overview]
+enabled = true
+curve = "spring:1,2000"
+
+[animation.windows_opacity]
+enabled = false
+
+[animation.border]
+enabled = false
+
+# Shell surfaces are no_anim in Hyprland; let Dux/Noctalia animate themselves.
+[animation.layers]
+enabled = false
+
+[[layer_rule]]
+match.namespace = '^dms:(bar|notification-popup|dock|popout|control-center|osd|toast|spotlight|launcher|power-menu|clipboard-popout|dash)$'
+blur = true
+blur_ignore_alpha = 0.5
+blur_popups = true
+
+[[layer_rule]]
+match.namespace = '^noctalia-(bar-.+|notification|dock|panel|attached-panel|osd|window-switcher)$'
+blur = true
+blur_ignore_alpha = 0.5
+blur_popups = true

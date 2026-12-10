@@ -1,0 +1,24 @@
+[input]
+tiled_edge_resize = true
+
+[input.keyboard]
+layout = "us"
+options = "compose:caps"
+numlock_toggle = true
+repeat_rate = 50
+repeat_delay = 200
+
+[input.mouse]
+sensitivity = 0.2
+accel_profile = "flat"
+
+[input.focus]
+follows_mouse = "sloppy"
+# Hovering never scrolls the strip, as with Hyprland's follow_min_visible = 1.0 and
+# niri's max-scroll-amount: a partly hidden column takes focus by click or key.
+follows_mouse_max_scroll = 0.0
+
+[input.cursor]
+theme = "Bibata-Modern-Classic"
+size = 24
+hardware_cursor = false

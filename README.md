@@ -36,6 +36,102 @@ sudo nixos-rebuild switch --flake .#chariot
 
 Run only the command for the current machine.
 
+## Tower compositor
+
+Change the single `compositor` variable near the top of
+`hosts/tower/configuration.nix` to `"hyprland"` or `"umbriel"`, rebuild Tower,
+then log out and back in. It selects the compositor module, its portals and the
+default SDDM session (`hyprland-uwsm` or `umbriel`). The initial selection remains
+Hyprland. The desktop shell is still selected separately by the existing
+`systemSettings.dux` / `systemSettings.noctalia` flags.
+
+Umbriel is pinned to upstream **v1.0.0** in `flake.nix`; the older package in the
+current nixpkgs lock is not used. Its native `start-umbriel` launcher manages the
+session and starts the existing shell service once the compositor is ready.
+
+### Building and validation
+
+Umbriel and its portal are recorded in `flake.lock`. Full Tower system builds
+have passed for both compositor selections. The built Umbriel reports
+`1.0.0 (7bf60c5)`, and its native validator accepts the complete configuration,
+including the generated shell bindings, with no diagnostics. Hyprland uses the
+original Dux package; the Umbriel package's workspace fix was also verified.
+
+To build the selected configuration, ensure the new files are tracked by Git:
+
+```sh
+nix eval --raw .#nixosConfigurations.tower.config.programs.umbriel.package.version
+nix build --no-link .#nixosConfigurations.tower.config.system.build.toplevel
+```
+
+Select `compositor = "umbriel";` before building the Umbriel system. Check the
+Hyprland selection with a build too, then apply the desired selection with the
+normal Tower rebuild command. After logging into Umbriel:
+
+```sh
+umbriel --version
+umbriel config validate
+umbriel outputs
+systemctl --user status dms.service
+```
+
+Check startup placement, workspace clicks in Dux, screenshots, locking, screen
+sharing (including the portrait output), and logout/login in both sessions.
+These live-session checks are still pending; build verification did not activate
+either configuration.
+
+### Configuration and compatibility
+
+`stow/config/umbriel/` is linked by the existing dotfile module. The monitor
+layout, numbered workspaces, input, appearance, application rules and shortcuts
+follow Hyprland. Niri contributes non-conflicting overview, cheatsheet and
+floating-focus shortcuts. `/etc/umbriel/shell.toml` supplies bindings for the
+selected desktop shell.
+
+The pinned Dux backend needs `--index` when clicking an Umbriel workspace: its
+per-output position is not the global workspace name. `modules/system/umbriel.nix`
+patches only that call in an Umbriel-only Dux package override. Hyprland keeps
+the original Dux package, configuration, plugins and service environment. The
+shared Dux input and writable settings are not upgraded or rewritten by this
+integration.
+
+Known translation differences:
+
+- `Super+S` moves the two active **workspaces**, preserving their names and window
+  membership; Umbriel's native swap action would only swap their contents.
+- An Umbriel-only source patch makes scrolling direction follow the current
+  monitor, including workspace moves, swaps and config reloads: horizontal on
+  AORUS (DP-3), vertical on DP-2. Home assignments and workspace identities are
+  preserved. Updating this patch requires a rebuild and an Umbriel session restart.
+- `Super+semicolon` equalizes tiled columns/lanes and restores focus. Floating,
+  pinned and fullscreen windows are excluded; more than ten columns hit
+  Umbriel's 10% minimum extent.
+- Startup placement matches the first 60 seconds, rather than Hyprland's 30.
+- Picture-in-Picture opens as a tile, as in Hyprland. Umbriel has no window-open
+  hook, so `umbriel-tower watch`, started with the session, follows window events
+  instead: on DP-2 it moves the PiP lane above its only neighbour, sizes it for a
+  16:9 video and gives the neighbour the rest, as Hyprland's callback and upward
+  strip do. Cursor-relative dialog positioning has no direct configuration
+  equivalent.
+- Umbriel ignores restored maximize at startup, but does not offer Hyprland's
+  blanket maximize-event suppression or fullscreen idle-inhibit window rule.
+  Applications' Wayland idle inhibitors are still honored while visible.
+- Blur, gaps and animation curves are translated to Umbriel's rendering model;
+  opening `popin` also fades in Umbriel even with opacity transitions disabled.
+
+The compound actions have lightweight, offline checks:
+
+```sh
+python3 -B scripts/test-umbriel-helpers.py
+```
+
+The compositor patch has an isolated two-output headless integration check
+(pass the patched compositor and a `foot` executable):
+
+```sh
+python3 -B scripts/test-umbriel-output-direction.py /path/to/umbriel /path/to/foot
+```
+
 ## Magician (macOS)
 
 Magician uses nix-darwin with integrated Home Manager, not a standalone Home
