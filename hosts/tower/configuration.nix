@@ -29,7 +29,13 @@ in
     hyprland.enable = false;
     umbriel.enable = true;
 
-    sddm.enable = true;
+    luciole.enable = true;
+
+    sddm = {
+      enable = true;
+      # Greeter on the AORUS (DP-3), not the portrait ASUS.
+      disabledOutputs = [ "DP-2" ];
+    };
     boot_options.enable = true;
     fonts.enable = true;
     audio = {
@@ -138,17 +144,6 @@ in
   i18n.defaultLocale = "en_US.UTF-8";
 
   services.xserver.enable = true;
-
-  programs.thunar = {
-    enable = true;
-    plugins = with pkgs; [
-      thunar-archive-plugin
-      thunar-volman
-    ];
-  };
-
-  services.gvfs.enable = true;
-  services.tumbler.enable = true;
 
   # Configure keymap in X11
   services.xserver.xkb = {

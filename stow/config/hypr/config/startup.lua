@@ -9,7 +9,6 @@ local UTILITIES = {
 	-- "blueman-applet",
 	-- "hyprsunset",
 	-- "walker --gapplication-service",
-	"thunar --daemon",
 	-- "elephant",
 	-- "openrgb -p Default",
 	-- "fcitx5",

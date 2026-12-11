@@ -19,10 +19,16 @@ workspace_axis = "horizontal"
 workspaces = "global"
 tearing = false
 
+# As in Hyprland, a workspace exists only while it is in use, so workspace
+# stepping (keys, wheel and the bar) never lands on an empty one. Exception: 2.
 [[workspace]]
 name = "1"
 home_output = "DP-3"
+persistent = false
 
+# Persistent so DP-2 starts on it. Otherwise DP-2 starts on a placeholder "2"
+# that Umbriel drops for whichever workspace arrives first (3, from
+# pear-desktop/WhatsApp, beats Firefox), leaving 3 on screen.
 [[workspace]]
 name = "2"
 home_output = "DP-2"
@@ -30,18 +36,22 @@ home_output = "DP-2"
 [[workspace]]
 name = "3"
 home_output = "DP-2"
+persistent = false
 
 [[workspace]]
 name = "4"
 home_output = "DP-3"
+persistent = false
 
 [[workspace]]
 name = "5"
 home_output = "DP-3"
+persistent = false
 
 [[workspace]]
 name = "6"
 home_output = "DP-2"
+persistent = false
 
 # Hyprland leaves these unassigned; create them on demand on the focused output.
 [[workspace]]

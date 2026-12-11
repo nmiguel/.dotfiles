@@ -15,7 +15,7 @@ binds {
     Mod+slash { show-hotkey-overlay; }
     Mod+Return { spawn "ghostty"; }
     Mod+BackSpace { close-window; }
-    Mod+E { spawn "thunar"; }
+    Mod+E { spawn "luciole"; }
     Mod+V { toggle-window-floating; }
     Mod+Shift+V hotkey-overlay-title="Clipboard Manager" {
         spawn "dms" "ipc" "call" "clipboard" "toggle";

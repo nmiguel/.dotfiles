@@ -7,10 +7,11 @@
 let
   cfg = config.userSettings.defaultApps;
 
-  archiveManager = "org.gnome.FileRoller.desktop";
+  # Luciole browses, extracts and creates archives in place.
+  archiveManager = "dev.noctalia.luciole.desktop";
   browser = "firefox.desktop";
   calendar = "org.gnome.Calendar.desktop";
-  fileManager = "thunar.desktop";
+  fileManager = "dev.noctalia.luciole.desktop";
   imageViewer = "imv.desktop";
   mediaPlayer = "mpv.desktop";
   pdfViewer = "org.gnome.Evince.desktop";
@@ -76,11 +77,17 @@ in
         "application/vnd.rar" = archiveManager;
         "application/x-7z-compressed" = archiveManager;
         "application/x-bzip2" = archiveManager;
+        "application/x-bzip-compressed-tar" = archiveManager;
+        "application/x-bzip2-compressed-tar" = archiveManager;
         "application/x-compressed-tar" = archiveManager;
         "application/x-rar" = archiveManager;
+        "application/x-rar-compressed" = archiveManager;
         "application/x-tar" = archiveManager;
         "application/x-xz" = archiveManager;
+        "application/x-xz-compressed-tar" = archiveManager;
+        "application/x-zstd-compressed-tar" = archiveManager;
         "application/zip" = archiveManager;
+        "application/zstd" = archiveManager;
 
         # Calendar
         "text/calendar" = calendar;

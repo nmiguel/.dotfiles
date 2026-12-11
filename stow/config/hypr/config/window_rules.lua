@@ -277,10 +277,6 @@ tagged_rule("floating-window", {
 })
 
 apply_tag("pop-up", {
-	{
-		title = "^(Rename) .*$",
-		class = "^thunar$",
-	},
 	{ class = "^(qalculate-gtk)$" },
 })
 

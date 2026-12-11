@@ -6,6 +6,7 @@
 # per-user (home-manager) side — so flipping the single flag is all that's
 # needed.
 {
+  inputs,
   pkgs,
   config,
   lib,
@@ -13,7 +14,8 @@
 }:
 let
   cfg = config.systemSettings.noctalia;
-  package = pkgs.noctalia;
+  # Upstream's release, pinned in flake.nix, for both layers.
+  package = inputs.noctalia.packages.${pkgs.stdenv.hostPlatform.system}.default;
 in
 {
   options.systemSettings.noctalia.enable = lib.mkEnableOption "the Noctalia desktop shell";

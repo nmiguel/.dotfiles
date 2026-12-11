@@ -4,7 +4,7 @@ local scriptsDir = vars.scriptsDir
 
 hl.bind(mod .. " + Return", hl.dsp.exec_cmd(vars.terminal))
 hl.bind(mod .. " + BackSpace", hl.dsp.window.close())
-hl.bind(mod .. " + E", hl.dsp.exec_cmd("thunar"))
+hl.bind(mod .. " + E", hl.dsp.exec_cmd("luciole"))
 hl.bind(mod .. " + V", hl.dsp.window.float())
 hl.bind(mod .. " + B", hl.dsp.exec_cmd(vars.browser))
 

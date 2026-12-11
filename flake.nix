@@ -37,6 +37,17 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    # Noctalia shell, tracked from upstream's default branch: nixpkgs trails
+    # releases, and Umbriel 1.0.0 needs 5.7.0 or later for the workspace taskbar.
+    noctalia = {
+      url = "github:noctalia-dev/noctalia";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
+    # Luciole file manager. No nixpkgs.follows: overriding inputs changes the
+    # derivation hash and misses the noctalia Cachix cache.
+    luciole.url = "github:noctalia-dev/luciole";
+
     dms-volume-mixer = {
       url = "github:cwelsys/dms-volume-mixer";
       flake = false;

@@ -218,7 +218,6 @@ spawn-sh-at-startup "niri_helper -s DP-2 -e DP-1"
 spawn-at-startup "xdg-desktop-portal-gnome"
 spawn-at-startup "blueman-applet"
 
-spawn-at-startup "thunar" "--daemon"
 // spawn-at-startup "elephant"
 spawn-at-startup "openrgb" "-p" "Default"
 spawn-at-startup "xwayland-satellite"

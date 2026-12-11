@@ -4,7 +4,6 @@ autostart = [
   # Umbriel has no window-open hook; this follows window events to size a PiP's
   # neighbour, as Hyprland's window.open callback does.
   "umbriel-tower watch",
-  "thunar --daemon",
   "ghostty",
   "firefox",
   "setpriv --ambient-caps -all steam",

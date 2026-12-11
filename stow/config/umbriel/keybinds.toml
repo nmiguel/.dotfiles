@@ -1,7 +1,7 @@
 [keybinds]
 "Mod+Return" = { action = "spawn ghostty", repeat = false }
 "Mod+BackSpace" = { action = "window-close", repeat = false }
-"Mod+E" = { action = "spawn thunar", repeat = false }
+"Mod+E" = { action = "spawn luciole", repeat = false }
 "Mod+B" = { action = "spawn firefox", repeat = false }
 "Mod+V" = { action = "window-toggle-floating", repeat = false }
 "Mod+F" = { action = "spawn umbriel-tower cycle-or-maximize", repeat = false }
