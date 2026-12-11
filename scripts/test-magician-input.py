@@ -421,6 +421,67 @@ elif sys.argv[1] != "eval":
                             ],
                         )
 
+    def test_focus_floating_cycles_floating_windows_only(self):
+        self.assertEqual(
+            self.command("d", ["command"]), self.data["windowActions"]["focusFloating"]
+        )
+        command = self.data["windowActions"]["focusFloating"]
+        self.assertTrue(command.startswith("exec-and-forget "))
+        with tempfile.TemporaryDirectory(prefix="magician-focus-floating-") as directory:
+            root = Path(directory)
+            fake = root / "aerospace"
+            log = root / "calls.jsonl"
+            fake.write_text(
+                "#!"
+                + sys.executable
+                + "\n"
+                + """
+import json, os, sys
+with open(os.environ["TEST_AERO_LOG"], "a") as log:
+    log.write(json.dumps(sys.argv[1:]) + "\\n")
+if sys.argv[1] == "list-windows":
+    if "--focused" in sys.argv:
+        print(os.environ["TEST_AERO_FOCUSED"])
+    else:
+        print(os.environ["TEST_AERO_WINDOWS"])
+"""
+            )
+            fake.chmod(0o700)
+            script = command.removeprefix("exec-and-forget ").replace(
+                "/opt/homebrew/bin/aerospace", str(fake)
+            )
+            self.assertNotIn("/opt/homebrew/bin/aerospace", script)
+            windows = "1|h_tiles\n7|floating\n3|v_tiles\n9|floating"
+            for focused, listing, target in [
+                ("1", windows, "7"),
+                ("7", windows, "9"),
+                ("9", windows, "7"),
+                ("", windows, "7"),
+                ("7", "1|h_tiles\n7|floating", "7"),
+                ("1", "1|h_tiles\n3|v_tiles", None),
+                ("", "", None),
+                ("1", "oops; close|floating", None),
+            ]:
+                with self.subTest(focused=focused, listing=listing):
+                    log.write_text("")
+                    result = subprocess.run(
+                        ["/bin/bash", "-c", script],
+                        env=os.environ
+                        | {
+                            "TEST_AERO_LOG": str(log),
+                            "TEST_AERO_FOCUSED": focused,
+                            "TEST_AERO_WINDOWS": listing,
+                        },
+                        capture_output=True,
+                        text=True,
+                    )
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    calls = [json.loads(line) for line in log.read_text().splitlines()]
+                    focus = [call for call in calls if call[0] == "focus"]
+                    self.assertEqual(
+                        focus, [] if target is None else [["focus", "--window-id", target]]
+                    )
+
     def test_gui_deletion_redo_and_insert_clipboard(self):
         self.assertEqual(
             self.event("delete_or_backspace", ["control", "fn"]),

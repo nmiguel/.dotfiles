@@ -38,9 +38,27 @@ let
     esac
     "$aerospace" eval "fullscreen --window-id $window off; layout --window-id $window $target; focus --window-id $window"
   '';
+  # Floating dialogs are awkward to reach directionally and can end up behind a
+  # tiled window. Focus the workspace's floating window; repeat to cycle through
+  # several. No floating window is a no-op.
+  focusFloatingCommand = ''
+    exec-and-forget aerospace=/opt/homebrew/bin/aerospace
+    current="$("$aerospace" list-windows --focused --format '%{window-id}' 2>/dev/null)"
+    windows="$("$aerospace" list-windows --workspace focused --format '%{window-id}|%{window-layout}')" || exit 1
+    next="$(printf '%s\n' "$windows" | /usr/bin/awk -F'|' -v current="$current" '
+      $2 != "floating" || $1 !~ /^[0-9]+$/ { next }
+      first == "" { first = $1 }
+      pick { target = $1; exit }
+      $1 == current { pick = 1 }
+      END { print (target != "" ? target : first) }
+    ')"
+    [ -n "$next" ] || exit 0
+    "$aerospace" focus --window-id "$next"
+  '';
   windowActions = {
     toggleFloating = windowLayoutCommand false;
     tile = windowLayoutCommand true;
+    focusFloating = focusFloatingCommand;
   };
   windowShortcuts =
     lib.concatLists (
@@ -100,6 +118,7 @@ let
       (shortcut "enter" [ "command" ] false "exec-and-forget open -a Ghostty")
       (shortcut "b" [ "command" ] false "exec-and-forget open -a Firefox")
       (shortcut "e" [ "command" ] false "exec-and-forget open -a Finder")
+      (shortcut "d" [ "command" ] false windowActions.focusFloating)
       ((shortcut "f18" [ "command" ] false "close") // { physicalKey = "backspace"; })
       (shortcut "r" [ "command" "control" ] true "reload-config")
     ];

@@ -293,6 +293,7 @@ shortcuts back into their physical counterparts.
 | Command+F                   | Toggle AeroSpace fullscreen (does not create a native Space) |
 | Command+Shift+Space         | Toggle floating; **Command+V is not a WM shortcut**          |
 | Command+Control+Shift+Space | Force focused window back into tiling                        |
+| Command+D                   | Focus the floating window (dialog); repeat to cycle          |
 | Command+;                   | Balance tile sizes                                           |
 | Command+Enter / B / E       | Open Ghostty / Firefox / Finder                              |
 | Command+Backspace           | Close focused window                                         |

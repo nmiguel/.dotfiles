@@ -125,7 +125,7 @@ in
         bind -n M-j select-pane -t :.+
         bind -n M-k select-pane -t :.-
         bind -n M-g new-window '${sessionizer}'
-        bind-key b new-session -A -s bosana-manager -n manager 'exec nvim -c "Bosana --manager"'
+        bind-key b new-session -A -s bosana-manager -n manager 'exec nvim -c "bosana --manager"'
 
         bind r source-file '${tmuxConfig}' \; display-message "Reloaded tmux configuration"
 
