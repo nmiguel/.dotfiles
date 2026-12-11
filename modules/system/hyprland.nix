@@ -24,6 +24,8 @@ in
       xwayland.enable = true; # Xwayland can be disabled.
     };
 
+    services.displayManager.defaultSession = lib.mkDefault "hyprland-uwsm";
+
     xdg.portal = {
       enable = true;
       extraPortals = with pkgs; [

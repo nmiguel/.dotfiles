@@ -49,19 +49,19 @@ widget_spacing = 4
 type = "sysmon"
 stat = "cpu_usage"
 visualization = "none"
-label_min_width = 32
+label_min_width = 28
 
 [widget.ram]
 type = "sysmon"
 stat = "ram_pct"
 visualization = "none"
-label_min_width = 32
+label_min_width = 28
 
 [widget.gpu]
 type = "sysmon"
 stat = "gpu_usage"
 visualization = "none"
-label_min_width = 32
+label_min_width = 28
 
 [widget.network_rx]
 type = "sysmon"

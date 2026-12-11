@@ -5,9 +5,6 @@
   ...
 }:
 let
-  # Desktop compositor: change only this to "umbriel" or "hyprland".
-  compositor = "umbriel";
-
   graphicalRuntimeLibraries = with pkgs; [
     libX11
     libXcursor
@@ -24,13 +21,17 @@ in
   modules.games.enable = true;
 
   systemSettings = {
-    # Desktop shell: flip to `noctalia.enable = true;` to go back.
-    dux.enable = true;
-    fonts.enable = true;
-    hyprland.enable = compositor == "hyprland";
-    umbriel.enable = compositor == "umbriel";
+
+    # dux.enable = true;
+    noctalia.enable = true;
+
+
+    hyprland.enable = false;
+    umbriel.enable = true;
+
     sddm.enable = true;
     boot_options.enable = true;
+    fonts.enable = true;
     audio = {
       enable = true;
       virtualOutputs = {
@@ -62,13 +63,6 @@ in
       profileMode = "Direct";
     };
   };
-
-  services.displayManager.defaultSession =
-    {
-      hyprland = "hyprland-uwsm";
-      umbriel = "umbriel";
-    }
-    .${compositor};
 
   # Bootloader.
   boot = {

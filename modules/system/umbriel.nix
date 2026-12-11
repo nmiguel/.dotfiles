@@ -28,6 +28,7 @@ in
 
   config = lib.mkIf cfg.enable {
     programs.umbriel.enable = true;
+    services.displayManager.defaultSession = lib.mkDefault "umbriel";
     programs.umbriel.package =
       inputs.umbriel.packages.${pkgs.stdenv.hostPlatform.system}.default.overrideAttrs
         (old: {

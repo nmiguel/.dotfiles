@@ -23,9 +23,10 @@ start = [ "session", "launcher", "cpu", "ram", "network_rx", "network_tx" ]
         enabled = true
         fill = "surface_container"
         id = "g1"
-        members = [ "cpu", "ram", "spacer_3", "gpu" ]
+        members = [ "cpu", "ram", "gpu" ]
         opacity = 0.0
         padding = 8.0
+        widget_spacing = 12
 
     [bar.default.monitor.DP-3]
     background_opacity = 0.74999998323619366
@@ -38,9 +39,10 @@ start = [ "session", "launcher", "cpu", "ram", "network_rx", "network_tx" ]
         enabled = true
         fill = "surface_container"
         id = "g1"
-        members = [ "cpu", "ram", "network_rx", "spacer_2", "network_tx" ]
+        members = [ "cpu", "ram", "network_rx", "network_tx" ]
         opacity = 0.5
         padding = 8.0
+        widget_spacing = 12
 
 [control_center]
 hidden_tabs = [ "monitor", "power", "network" ]
