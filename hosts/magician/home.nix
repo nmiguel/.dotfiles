@@ -91,11 +91,14 @@
     docker
     docker-compose # Also expose the standalone command.
     colima
+
     kitty
     localsend
     mpv
     pear-desktop # YouTube Music
+
     just
+    flyctl
     doppler
     gnupg
   ];
