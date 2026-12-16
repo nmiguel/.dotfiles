@@ -43,7 +43,8 @@ let
       [ -n "$name" ] && add "''${blue}''${name}''${reset}"
 
       model=$(get '.model.display_name')
-      [ -n "$model" ] && add "''${cyan}''${model}''${reset}"
+      effort=$(get '.effort.level')
+      [ -n "$model" ] && add "''${cyan}''${model}''${reset}''${effort:+ ''${dim}(''${effort})''${reset}}"
 
       ctx=$(get '.context_window.used_percentage')
       [ -n "$ctx" ] && add "''${dim}ctx''${reset} $(pct "$ctx")"
