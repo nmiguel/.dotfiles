@@ -55,26 +55,26 @@ in
       enable = true;
       settings = {
         user = identity;
-        revset-aliases."branch(to)" = "heads(::to & bookmarks())";
+        revset-aliases = {
+          open = "heads(mine()) ~ ::trunk()";
+          "branch(to)" = "heads(::to & bookmarks())";
+          "closest_bookmark(to)" = "heads(::to & bookmarks())";
+          "closest_pushable(to)" = "heads(::to & ~description(exact:'') & (~empty() | merges()))";
+        };
         revsets.log = "builtin_log() & (::@ | ancestors(heads(mutable()), 3) | immutable())";
+        revsets.bookmark-advance-to = "closest_pushable(@)";
         ui = {
           default-command = "log";
         };
         aliases = {
-          tug = [
-            "bookmark"
-            "move"
-            "--from"
-            "closest_bookmark(@-)"
-            "--to"
-            "@-"
+          rb = [
+            "rebase"
+            "-b"
+            "@"
+            "--onto"
+            "trunk()"
           ];
           e = [ "edit" ];
-          i = [
-            "git"
-            "init"
-            "--colocate"
-          ];
           nb = [
             "bookmark"
             "create"
