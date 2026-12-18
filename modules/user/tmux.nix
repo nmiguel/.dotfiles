@@ -125,7 +125,7 @@ in
         bind -n M-j select-pane -t :.+
         bind -n M-k select-pane -t :.-
         bind -n M-g new-window '${sessionizer}'
-        bind-key b new-session -A -s bosana-manager -n manager 'exec nvim -c "bosana --manager"'
+        bind-key b new-session -A -s bosana-manager -n manager 'exec nvim -c "Bosana --manager"'
 
         bind r source-file '${tmuxConfig}' \; display-message "Reloaded tmux configuration"
 
@@ -169,6 +169,9 @@ in
         # Override plugin styles after loading: transparent background, no underline.
         set -g window-status-current-style 'none'
         set -g status-style 'bg=terminal'
+
+        set -g automatic-rename-format '#{?#{m:*claude*,#{pane_current_command}},#{=/28/…:pane_title},#{pane_current_command}}'
+
       '';
     };
   };
