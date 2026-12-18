@@ -67,13 +67,6 @@ in
           default-command = "log";
         };
         aliases = {
-          rb = [
-            "rebase"
-            "-b"
-            "@"
-            "--onto"
-            "trunk()"
-          ];
           e = [ "edit" ];
           nb = [
             "bookmark"
@@ -81,11 +74,19 @@ in
             "-r @-"
           ]; # New bookmark.
           r = [ "rebase" ];
+          rb = [
+            "rebase"
+            "-b"
+            "@"
+            "--onto"
+            "trunk()"
+          ];
           s = [ "squash" ];
           si = [
             "squash"
             "--interactive"
           ];
+          w = [ "workspace" ];
         };
       };
     };
