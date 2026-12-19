@@ -33,6 +33,7 @@ elseif shell == "noctalia" then
 	hl.bind(mod .. " + R", hl.dsp.exec_cmd("noctalia msg panel-toggle session"))
 	clipboard_cmd = "noctalia msg panel-toggle clipboard"
 	mixer_cmd = "noctalia msg panel-toggle control-center audio"
+	hl.bind(mod .. " + SHIFT + S", hl.dsp.exec_cmd("noctalia msg screenshot-region"))
 end
 
 if clipboard_cmd then
@@ -70,10 +71,6 @@ hl.bind(mod .. " + SHIFT + F", hl.dsp.window.fullscreen({ mode = "fullscreen" })
 
 hl.bind(mod .. " + M", hl.dsp.workspace.move({ monitor = "+1" }))
 hl.bind(mod .. " + S", hl.dsp.workspace.swap_monitors({ monitor1 = vars.monitor_main, monitor2 = vars.monitor_aux }))
-hl.bind(
-	mod .. " + SHIFT + S",
-	hl.dsp.exec_cmd('grim -g "$(slurp -d)" - | satty -f - -o "~/Pictures/Screenshots/%Y%m%d_%H%M%S.png"')
-)
 if mixer_cmd then
 	hl.bind(mod .. " + T", hl.dsp.exec_cmd(mixer_cmd))
 end

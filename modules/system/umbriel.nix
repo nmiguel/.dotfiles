@@ -77,20 +77,6 @@ in
       (pkgs.writeShellScriptBin "umbriel-tower" ''
         exec ${pkgs.python3}/bin/python3 ${../../stow/config/umbriel/helpers.py} "$@"
       '')
-      (pkgs.writeShellApplication {
-        name = "umbriel-screenshot";
-        runtimeInputs = with pkgs; [
-          grim
-          slurp
-          satty
-          coreutils
-        ];
-        text = ''
-          geometry=$(slurp -d) || exit 0
-          mkdir -p "$HOME/Pictures/Screenshots"
-          grim -g "$geometry" - | satty -f - -o "$HOME/Pictures/Screenshots/%Y%m%d_%H%M%S.png"
-        '';
-      })
     ];
   };
 }

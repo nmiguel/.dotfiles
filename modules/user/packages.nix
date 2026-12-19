@@ -89,7 +89,6 @@ in
         gnome-system-monitor
         gnome-themes-extra
         google-chrome
-        grim
         imv
         localsend
         logiops
@@ -102,8 +101,6 @@ in
         papirus-icon-theme
         playerctl
         qalculate-gtk
-        satty
-        slurp
         wev
         wl-clipboard
         wtype

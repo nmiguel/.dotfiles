@@ -41,7 +41,6 @@ window-rule {
     match app-id="easyeffects"
     match app-id="xdg-desktop-portal-gtk"
     match app-id="ghostty_journalctl"
-    match app-id="satty"
     match app-id="firefox" title="Log in or sign up .*"
     open-floating true
     default-column-width { proportion 0.45; }

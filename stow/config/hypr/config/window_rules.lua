@@ -261,7 +261,7 @@ tagged_rule("viewer", {
 -- Floating Windows
 apply_tag("floating-window", {
 	{
-		class = "(blueberry.py|Impala|Wiremix|org.gnome.NautilusPreviewer|com.gabm.satty|Omarchy|About|TUI.float)",
+		class = "(blueberry.py|Impala|Wiremix|org.gnome.NautilusPreviewer|Omarchy|About|TUI.float)",
 	},
 	{
 		class = "(xdg-desktop-portal-gtk|sublime_text|DesktopEditors)",

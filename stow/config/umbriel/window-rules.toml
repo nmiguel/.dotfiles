@@ -97,7 +97,7 @@ match.app_id = '^(gnome-system-monitor|org\.gnome\.SystemMonitor|io\.missioncent
 default_floating = true
 
 [[window_rule]]
-match.app_id = '^(blueberry\.py|Impala|Wiremix|org\.gnome\.NautilusPreviewer|com\.gabm\.satty|Omarchy|About|TUI\.float)$'
+match.app_id = '^(blueberry\.py|Impala|Wiremix|org\.gnome\.NautilusPreviewer|Omarchy|About|TUI\.float)$'
 default_floating = true
 default_floating_size = { width = 0.8, height = 0.8 }
 default_position = { anchor = "center", x = 0, y = 0 }

@@ -9,7 +9,7 @@
 "Mod+semicolon" = { action = "spawn umbriel-tower equalize", repeat = false }
 "Mod+M" = { action = "workspace-move-to-output-next", repeat = false }
 "Mod+S" = { action = "spawn umbriel-tower swap-workspaces DP-3 DP-2", repeat = false }
-"Mod+Shift+S" = { action = "spawn umbriel-screenshot", repeat = false }
+"Mod+Shift+S" = { action = "spawn noctalia msg screenshot-region", repeat = false }
 "Mod+A" = { action = 'spawn "$HOME/.config/bin/audio_switch.sh"', repeat = false }
 
 "Mod+H" = "window-focus-or-output-left"

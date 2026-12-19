@@ -123,6 +123,17 @@ launch_apps_as_systemd_services = true
 clipboard_enabled = true
 clipboard_auto_paste = "ctrl_v"
 
+# Mirrors the old slurp | grim | satty flow: live (unfrozen) region select,
+# always open the editor, Enter copies only, Save writes the timestamped file.
+[shell.screenshot]
+save_to_file = false
+copy_to_clipboard = true
+directory = "~/Pictures/Screenshots"
+filename_pattern = "%Y%m%d_%H%M%S"
+append_mode_suffix = false
+freeze_screen = false
+annotate = true
+
 [shell.panel]
 transparency_mode = "soft"
 open_near_click_control_center = false
