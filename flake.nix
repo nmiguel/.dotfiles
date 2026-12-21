@@ -48,6 +48,15 @@
     # derivation hash and misses the noctalia Cachix cache.
     luciole.url = "github:noctalia-dev/luciole";
 
+    # jjui tracked from upstream main: the text-object/remotes-line redesign
+    # (push/fetch the focused bookmark, esc dismisses flash messages) is
+    # unreleased after v0.10.14. Bump with `nix flake update jjui`; drop back
+    # to nixpkgs once a release ships it.
+    jjui = {
+      url = "github:idursun/jjui";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     dms-volume-mixer = {
       url = "github:cwelsys/dms-volume-mixer";
       flake = false;

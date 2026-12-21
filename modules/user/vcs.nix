@@ -1,6 +1,7 @@
 # Git and Jujutsu share a per-host commit identity.
 {
   config,
+  inputs,
   lib,
   pkgs,
   ...
@@ -91,13 +92,33 @@ in
       };
     };
 
+    # jjui from upstream main (see flake.nix). Git from the log view:
+    #   shift+f         fetch all from the default remote (below); on a focused
+    #                   bookmark (h/l or `i b`) it fetches only that bookmark
+    #   shift+g         push the focused bookmark / change id / tag
+    #   g               remotes line: f fetch, t fetch tracked,
+    #                   shift+p push tracked, shift+d push deleted
+    #   esc / shift+w   dismiss sticky or error messages / message history
     programs.jjui = {
       enable = true;
+      package = inputs.jjui.packages.${pkgs.stdenv.hostPlatform.system}.jjui;
       settings = {
         preview = {
           show_at_start = true;
         };
-        bookmark.interactive_bookmark_pane = true;
+        actions = [
+          {
+            name = "user.git_fetch";
+            desc = "fetch all";
+            scope = "revisions";
+            key = "shift+f";
+            lua = ''
+              flash("jj git fetch")
+              jj_async({ "git", "fetch" })
+              jjui.builtin.revisions.refresh()
+            '';
+          }
+        ];
       };
     };
   };
