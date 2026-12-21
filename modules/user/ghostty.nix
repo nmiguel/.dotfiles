@@ -16,7 +16,7 @@
         command = lib.getExe pkgs.tmux;
         font-family = "CommitMono Nerd Font Mono";
         font-feature = "liga=1";
-        font-size = 16;
+        font-size = 14;
         adjust-underline-thickness = 1;
         adjust-cursor-thickness = 1;
         adjust-box-thickness = 1;
