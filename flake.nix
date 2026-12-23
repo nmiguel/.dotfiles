@@ -57,6 +57,14 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    # Claude Code from sadjow/claude-code-nix, which tracks upstream releases
+    # within hours; nixpkgs trails them. Bump with
+    # `nix flake update claude-code`.
+    claude-code = {
+      url = "github:sadjow/claude-code-nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     dms-volume-mixer = {
       url = "github:cwelsys/dms-volume-mixer";
       flake = false;

@@ -98,7 +98,12 @@
     pear-desktop # YouTube Music
 
     just
-    flyctl
+    # TestVersionWithoutHostname calls sandbox-exec, which can't nest inside
+    # the Nix darwin build sandbox. `go test` honours only the last -skip, so
+    # keep nixpkgs' existing skip in the same regex.
+    (flyctl.overrideAttrs (_: {
+      checkFlags = [ "-skip=^(TestSetupGitHubActionsToken|TestVersionWithoutHostname)$" ];
+    }))
     doppler
     gnupg
   ];

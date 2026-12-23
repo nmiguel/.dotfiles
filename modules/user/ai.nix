@@ -1,6 +1,7 @@
 # Shared AI tools: Claude Code settings/status line and OpenCode quota sidebar configuration.
 {
   config,
+  inputs,
   pkgs,
   lib,
   ...
@@ -85,6 +86,8 @@ in
 
     programs.claude-code = {
       enable = true;
+      # Latest release from the claude-code flake input (see flake.nix).
+      package = inputs.claude-code.packages.${pkgs.stdenv.hostPlatform.system}.claude-code;
       # Merge into a writable ~/.claude/settings.json so /config, /model, etc. keep working.
       mutableSettings = true;
       settings = {
