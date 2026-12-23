@@ -172,6 +172,9 @@ in
   };
 
   programs.firefox.enable = true;
+  programs.firefox.preferences."media.hardwaremediakeys.enabled" = true;
+
+  services.playerctld.enable = true;
 
   programs.nix-ld = {
     enable = true;
