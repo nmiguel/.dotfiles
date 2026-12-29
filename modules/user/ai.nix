@@ -103,6 +103,12 @@ in
         };
         includeCoAuthoredBy = false;
       };
+      # Keep this an attrset: a path would take over all of ~/.claude/skills,
+      # which Claude Code also writes synced skills into.
+      skills = {
+        discreet = ./claude/skills/discreet;
+        workspaces = ./claude/skills/workspaces;
+      };
     };
 
     assertions = [
