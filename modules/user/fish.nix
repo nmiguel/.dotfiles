@@ -3,10 +3,12 @@
   config,
   lib,
   pkgs,
-  graphicalRuntimeLibraries ? [ ],
   ...
-}:
+}@args:
 let
+  # Only passed by hosts with a desktop. The module system ignores `? default`
+  # on module arguments, so the fallback has to be spelled out.
+  graphicalRuntimeLibraries = args.graphicalRuntimeLibraries or [ ];
   isDarwin = pkgs.stdenv.hostPlatform.isDarwin;
 in
 {

@@ -9,10 +9,12 @@ let
   llmHost = "llm.getthybearings.xyz";
   ollamaStateDir = "${dataRoot}/services/ollama";
   ollamaLibDir = "${pkgs.ollama-cuda}/lib/ollama";
+  # Ollama names its CUDA backend after the major version it was built with.
+  cudaBackend = "cuda_v${lib.versions.major pkgs.cudaPackages.cuda_cudart.version}";
   persistentDirectoriesService = "chariot-persistent-directories.service";
   waitForCuda = pkgs.writeShellScript "wait-for-ollama-cuda" ''
-    export GGML_BACKEND_PATH=${ollamaLibDir}/cuda_v12/libggml-cuda.so
-    export LD_LIBRARY_PATH=${ollamaLibDir}:${ollamaLibDir}/cuda_v12
+    export GGML_BACKEND_PATH=${ollamaLibDir}/${cudaBackend}/libggml-cuda.so
+    export LD_LIBRARY_PATH=${ollamaLibDir}:${ollamaLibDir}/${cudaBackend}
 
     for attempt in $(${pkgs.coreutils}/bin/seq 1 6); do
       if output="$(${pkgs.coreutils}/bin/timeout --kill-after=5s 20s \
@@ -57,7 +59,7 @@ in
     syncModels = true;
     environmentVariables = {
       OLLAMA_KEEP_ALIVE = "-1";
-      OLLAMA_LLM_LIBRARY = "cuda_v12";
+      OLLAMA_LLM_LIBRARY = cudaBackend;
       OLLAMA_NUM_PARALLEL = "1";
       OLLAMA_ORIGINS = "https://${llmHost}";
     };
@@ -70,7 +72,7 @@ in
 
   security.acme.certs.${llmHost} = {
     dnsProvider = "cloudflare";
-    credentialFiles.CF_DNS_API_TOKEN_FILE = "${dataRoot}/secrets/chariot/ddclient-cloudflare-token";
+    credentialFiles.CF_DNS_API_TOKEN_FILE = config.sops.secrets."chariot/cloudflare-dns-token".path;
   };
 
   services.caddy.virtualHosts.${llmHost} = {

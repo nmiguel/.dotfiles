@@ -22,7 +22,14 @@ let
   ];
   giteaStateDir = "${dataRoot}/services/gitea-native";
   giteaReady = "${giteaStateDir}/.nixos-ready";
+  postgresPackage = pkgs.postgresql_17;
+  postgresDataDir = "${dataRoot}/services/gitea-postgresql-${postgresPackage.psqlSchema}";
+  # Present once a cluster of this major version exists. After a version bump,
+  # migrate the data first: without this check PostgreSQL would create an empty
+  # cluster, and Gitea would start with no users or repositories.
+  postgresReady = "${postgresDataDir}/PG_VERSION";
   giteaRequiredFiles = [
+    postgresReady
     "${giteaStateDir}/gitea/conf/secret_key"
     "${giteaStateDir}/gitea/conf/internal_token"
     "${giteaStateDir}/gitea/conf/oauth2_jwt_secret"
@@ -357,7 +364,6 @@ in
     settings = {
       server = {
         APP_DATA_PATH = "${giteaStateDir}/gitea";
-        DOMAIN = gitHost;
         HTTP_ADDR = "0.0.0.0";
         HTTP_PORT = 3000;
         ROOT_URL = "https://${gitHost}/";
@@ -413,8 +419,8 @@ in
   };
 
   services.postgresql = {
-    package = pkgs.postgresql_14;
-    dataDir = "${dataRoot}/services/gitea-postgresql-14";
+    package = postgresPackage;
+    dataDir = postgresDataDir;
   };
 
   services.postgresqlBackup = {
@@ -549,7 +555,7 @@ in
         ${pkgs.coreutils}/bin/install -d -m 0755 -o root -g root ${dataRoot}/services
         ${pkgs.coreutils}/bin/install -d -m 0750 -o caddy -g caddy ${dataRoot}/services/caddy
         ${pkgs.coreutils}/bin/install -d -m 0700 -o root -g root ${tailscaleStateDir}
-        ${pkgs.coreutils}/bin/install -d -m 0700 -o postgres -g postgres ${dataRoot}/services/gitea-postgresql-14
+        ${pkgs.coreutils}/bin/install -d -m 0700 -o postgres -g postgres ${postgresDataDir}
         ${pkgs.coreutils}/bin/install -d -m 0750 -o gitea -g gitea ${giteaStateDir} ${giteaStateDir}/git
         ${pkgs.coreutils}/bin/install -d -m 0755 -o root -g root ${mediaStateRoot}
         ${pkgs.coreutils}/bin/install -d -m 0700 -o root -g root ${mediaStateRoot}/prowlarr
@@ -597,14 +603,19 @@ in
     postgresql = {
       after = [ persistentDirectoriesService ];
       requires = [ persistentDirectoriesService ];
+      unitConfig.ConditionPathExists = postgresReady;
     };
+    postgresql-setup.unitConfig.ConditionPathExists = postgresReady;
     gitea-dump.unitConfig = {
       RequiresMountsFor = dataRoot;
       ConditionPathExists = giteaReady;
     };
     postgresqlBackup-gitea.unitConfig = {
       RequiresMountsFor = dataRoot;
-      ConditionPathExists = giteaReady;
+      ConditionPathExists = [
+        giteaReady
+        postgresReady
+      ];
     };
 
     jellyfin = {
@@ -687,12 +698,17 @@ in
 
   services.avahi = {
     enable = true;
-    allowInterfaces = [ lanInterface ];
-    ipv6 = false;
     openFirewall = false;
-    publish = {
-      enable = true;
-      userServices = true;
+    settings = {
+      server = {
+        allow-interfaces = [ lanInterface ];
+        use-ipv6 = false;
+      };
+      publish = {
+        disable-publishing = false;
+        disable-user-service-publishing = false;
+        publish-addresses = true;
+      };
     };
   };
 
