@@ -12,6 +12,7 @@
   boot.initrd.availableKernelModules = [
     "xhci_pci"
     "ahci"
+    "nvme"
     "usb_storage"
     "usbhid"
     "sd_mod"
@@ -20,15 +21,15 @@
   boot.kernelModules = [ "kvm-intel" ];
   boot.extraModulePackages = [ ];
 
-  # Disposable OS disk: ata-SAMSUNG_HD080HJ_P_S0DEJ1IL567387.
+  # Disposable OS disk: nvme-Samsung_SSD_980_1TB_S649NU0WC39402M.
   # UUIDs match the existing NixOS installation; do not format the 4 TB disk.
   fileSystems."/" = {
-    device = "/dev/disk/by-uuid/c9600267-64af-4d65-b7dc-d275198f8f33";
+    device = "/dev/disk/by-uuid/3738e8c9-7d4d-48e7-b3fb-eed13bc37947";
     fsType = "ext4";
   };
 
   fileSystems."/boot" = {
-    device = "/dev/disk/by-uuid/4859-1C4D";
+    device = "/dev/disk/by-uuid/BDC8-D5B3";
     fsType = "vfat";
     options = [
       "fmask=0077"
@@ -46,7 +47,7 @@
 
   swapDevices = [
     {
-      device = "/dev/disk/by-uuid/03ace1d9-fdd1-4c0c-bf97-c54ecb3aeec9";
+      device = "/dev/disk/by-uuid/b32f8423-376a-4850-b5d4-471741b33201";
     }
   ];
 
