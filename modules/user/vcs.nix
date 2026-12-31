@@ -30,6 +30,16 @@ in
       default = "nmiguel123@gmail.com";
       description = "Author email used by both Git and Jujutsu.";
     };
+
+    credentialHelper = lib.mkOption {
+      type = lib.types.str;
+      default = "store";
+      description = ''
+        Git credential helper for HTTPS logins. The default writes them to
+        ~/.git-credentials in plain text, so hosts with a keyring should set
+        their own.
+      '';
+    };
   };
 
   config = lib.mkIf cfg.enable {
@@ -41,12 +51,12 @@ in
         alias.readd = "update-index --again";
         rerere.enabled = true;
         credential = {
-          helper = "store";
+          helper = cfg.credentialHelper;
           "https://github.com".helper = [
             ""
             "!${lib.getExe pkgs.gh} auth git-credential"
-            # The old config tried the global store helper after gh as well.
-            "store"
+            # Fall back to the global helper when gh has no login.
+            cfg.credentialHelper
           ];
         };
       };

@@ -30,8 +30,8 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # Tower's alternative compositor. Use the stable release, not nixpkgs'
-    # older pre-release snapshot. Update this tag explicitly for upgrades.
+    # Tower's compositor. Pinned to a release tag because modules/system/umbriel.nix
+    # patches its source: update the tag by hand and recheck the patch.
     umbriel = {
       url = "github:noctalia-dev/umbriel/v1.0.0";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -74,12 +74,10 @@
       url = "github:rochacbruno/DankCalculator";
       flake = false;
     };
-
   };
 
   outputs =
     {
-      self,
       nixpkgs,
       home-manager,
       nix-darwin,
@@ -88,21 +86,6 @@
     let
       linuxSystem = "x86_64-linux";
       darwinSystem = "aarch64-darwin";
-      overlays = [
-        (_final: prev: {
-          tmux = prev.tmux.overrideAttrs (
-            finalAttrs: _previousAttrs: {
-              version = "3.8";
-              src = prev.fetchFromGitHub {
-                owner = "tmux";
-                repo = "tmux";
-                tag = finalAttrs.version;
-                hash = "sha256-pv2wlr3coo+E0pfpb58giJJQn9PGgMFqtVA6nk+9JdE=";
-              };
-            }
-          );
-        })
-      ];
     in
     {
       # NixOS hosts. Home-manager is wired in as a NixOS module; each host
@@ -113,8 +96,6 @@
         modules = [
           ./hosts/tower
 
-          { nixpkgs.overlays = overlays; }
-
           home-manager.nixosModules.home-manager
         ];
       };
@@ -124,8 +105,6 @@
         specialArgs = { inherit inputs; };
         modules = [
           ./hosts/chariot
-
-          { nixpkgs.overlays = overlays; }
 
           home-manager.nixosModules.home-manager
         ];
@@ -138,7 +117,6 @@
         pkgs = import nixpkgs {
           system = linuxSystem;
           config.allowUnfree = true;
-          inherit overlays;
         };
         extraSpecialArgs = { inherit inputs; };
         modules = [ ./hosts/hermit/home.nix ];
@@ -151,10 +129,7 @@
         modules = [
           ./hosts/magician
 
-          {
-            nixpkgs.hostPlatform = darwinSystem;
-            nixpkgs.overlays = overlays;
-          }
+          { nixpkgs.hostPlatform = darwinSystem; }
 
           home-manager.darwinModules.home-manager
         ];

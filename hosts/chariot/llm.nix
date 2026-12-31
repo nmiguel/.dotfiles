@@ -39,8 +39,16 @@ in
   hardware.nvidia = {
     modesetting.enable = true;
     nvidiaPersistenced = true;
-    open = false;
+    open = true;
     package = config.boot.kernelPackages.nvidiaPackages.stable;
+  };
+
+  # Prebuilt CUDA packages such as ollama-cuda, which cache.nixos.org lacks.
+  nix.settings = {
+    extra-substituters = [ "https://cache.nixos-cuda.org" ];
+    extra-trusted-public-keys = [
+      "cache.nixos-cuda.org:74DUi4Ye579gUqzH4ziL9IyiJBlDpMRn9MBN8oNan9M="
+    ];
   };
 
   services.ollama = {

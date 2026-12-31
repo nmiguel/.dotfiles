@@ -25,7 +25,6 @@ in
     # dux.enable = true;
     noctalia.enable = true;
 
-
     hyprland.enable = false;
     umbriel.enable = true;
 
@@ -175,6 +174,9 @@ in
   programs.firefox.preferences."media.hardwaremediakeys.enabled" = true;
 
   services.playerctld.enable = true;
+
+  # Also opens port 53317, which receiving files needs.
+  programs.localsend.enable = true;
 
   programs.nix-ld = {
     enable = true;

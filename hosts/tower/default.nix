@@ -15,6 +15,8 @@
 
     # Auto-imports every feature module under modules/system.
     ../../modules/system
+
+    ../../modules/shared/nix-community-cache.nix
   ];
 
   home-manager.useGlobalPkgs = true;

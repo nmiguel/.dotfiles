@@ -3,7 +3,7 @@
 # tower is a full NixOS desktop, so it opts into everything: the shared
 # dotfiles, theming and package sets live in modules/user (reusable by other
 # hosts), and are switched on here via userSettings.
-{ ... }:
+{ pkgs, ... }:
 
 {
   # Auto-imports every user (home-manager) module under modules/user.
@@ -23,7 +23,11 @@
 
     # Development toolchains for all languages (see modules/user/dev.nix).
     dev.enabled = true;
-    vcs.enable = true;
+    vcs = {
+      enable = true;
+      # Keep Git logins in the GNOME keyring, not in a plaintext file.
+      credentialHelper = "${pkgs.gitFull}/bin/git-credential-libsecret";
+    };
   };
 
   home.username = "nomig";

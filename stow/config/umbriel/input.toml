@@ -21,4 +21,4 @@ follows_mouse_max_scroll = 0.0
 [input.cursor]
 theme = "Bibata-Modern-Classic"
 size = 24
-hardware_cursor = false
+hardware_cursor = true

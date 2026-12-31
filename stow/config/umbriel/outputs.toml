@@ -8,6 +8,8 @@ focus_at_startup = true
 workspace_axis = "vertical"
 workspaces = "global"
 tearing = false
+# DP-2 does not support adaptive sync.
+vrr = "fullscreen"
 
 [output.DP-2]
 mode = "2560x1440"

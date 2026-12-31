@@ -1,5 +1,14 @@
 Just a place for my dotfiles.
 
+# Hosts
+
+| Host       | Configuration                                | Description       |
+| ---------- | -------------------------------------------- | ----------------- |
+| `tower`    | NixOS                                        | Main desktop      |
+| `chariot`  | NixOS                                        | Home server       |
+| `magician` | nix-darwin + Home Manager (`aarch64-darwin`) | macOS work laptop |
+| `hermit`   | Home Manager (`x86_64-linux`)                | Headless VM       |
+
 # Nix bootstrap
 
 For a normal Nix installation on macOS or Linux:
@@ -8,7 +17,9 @@ For a normal Nix installation on macOS or Linux:
 ./scripts/bootstrap-nix.sh
 ```
 
-The script only installs official multi-user Nix and enables flakes. The official installer selects the appropriate build for the operating system and architecture. Open a new login shell after bootstrapping.
+The script only installs official multi-user Nix and enables flakes. The official
+installer selects the appropriate build for the operating system and architecture.
+Open a new login shell after bootstrapping.
 
 Nix Portable is available as a separate Linux-only bootstrap:
 
@@ -16,7 +27,9 @@ Nix Portable is available as a separate Linux-only bootstrap:
 ./scripts/bootstrap-nix-portable.sh
 ```
 
-The script selects the download matching the Linux architecture and creates a `/nix` symlink, using `sudo` once, so Nix store paths remain available outside the portable sandbox.
+The script selects the download matching the Linux architecture and creates a
+`/nix` symlink, using `sudo` once, so Nix store paths remain available outside the
+portable sandbox.
 
 # After bootstrapping
 
@@ -34,53 +47,45 @@ sudo nixos-rebuild switch --flake .#tower
 sudo nixos-rebuild switch --flake .#chariot
 ```
 
-Run only the command for the current machine.
+Run only the command for the current machine. Chariot needs
+[a one-time upgrade](#one-time-upgrade-to-postgresql-17) first.
 
-## Tower compositor
+Nix ignores files that Git doesn't track, so run `git add -N <file>` on new ones
+before building.
 
-Change the single `compositor` variable near the top of
-`hosts/tower/configuration.nix` to `"hyprland"` or `"umbriel"`, rebuild Tower,
-then log out and back in. It selects the compositor module, its portals and the
-default SDDM session (`hyprland-uwsm` or `umbriel`). The initial selection remains
-Hyprland. The desktop shell is still selected separately by the existing
-`systemSettings.dux` / `systemSettings.noctalia` flags.
+## Tower
 
-Umbriel is pinned to upstream **v1.0.0** in `flake.nix`; the older package in the
-current nixpkgs lock is not used. Its native `start-umbriel` launcher manages the
-session and starts the existing shell service once the compositor is ready.
+`systemSettings` in `hosts/tower/configuration.nix` has an `enable` flag for each
+compositor and desktop shell:
 
-### Building and validation
+| Part       | In use     | Fallback   |
+| ---------- | ---------- | ---------- |
+| Compositor | `umbriel`  | `hyprland` |
+| Shell      | `noctalia` | `dux`      |
 
-Umbriel and its portal are recorded in `flake.lock`. Full Tower system builds
-have passed for both compositor selections. The built Umbriel reports
-`1.0.0 (7bf60c5)`, and its native validator accepts the complete configuration,
-including the generated shell bindings, with no diagnostics. Hyprland uses the
-original Dux package; the Umbriel package's workspace fix was also verified.
+To switch, turn one flag of the pair off and the other on, rebuild, then log out
+and back in. Turning on both of a pair is an error.
 
-To build the selected configuration, ensure the new files are tracked by Git:
+### Umbriel
+
+Umbriel is pinned to a release tag in `flake.nix`, because
+`modules/system/umbriel.nix` patches its source. To update it, change the tag and
+build the system: the build fails if the patch no longer applies.
 
 ```sh
-nix eval --raw .#nixosConfigurations.tower.config.programs.umbriel.package.version
 nix build --no-link .#nixosConfigurations.tower.config.system.build.toplevel
 ```
 
-Select `compositor = "umbriel";` before building the Umbriel system. Check the
-Hyprland selection with a build too, then apply the desired selection with the
-normal Tower rebuild command. After logging into Umbriel:
+After logging in to the new version, check it with:
 
 ```sh
 umbriel --version
 umbriel config validate
 umbriel outputs
-systemctl --user status dms.service
+systemctl --user status noctalia.service # dms.service with Dux
 ```
 
-Check startup placement, workspace clicks in Dux, screenshots, locking, screen
-sharing (including the portrait output), and logout/login in both sessions.
-These live-session checks are still pending; build verification did not activate
-either configuration.
-
-### Configuration and compatibility
+### Umbriel configuration and compatibility
 
 `stow/config/umbriel/` is linked by the existing dotfile module. The monitor
 layout, numbered workspaces, input, appearance, application rules and shortcuts
@@ -88,12 +93,10 @@ follow Hyprland. Niri contributes non-conflicting overview, cheatsheet and
 floating-focus shortcuts. `/etc/umbriel/shell.toml` supplies bindings for the
 selected desktop shell.
 
-The pinned Dux backend needs `--index` when clicking an Umbriel workspace: its
-per-output position is not the global workspace name. `modules/system/umbriel.nix`
-patches only that call in an Umbriel-only Dux package override. Hyprland keeps
-the original Dux package, configuration, plugins and service environment. The
-shared Dux input and writable settings are not upgraded or rewritten by this
-integration.
+Dux's bar numbers workspaces by their position on each monitor.
+`modules/system/umbriel.nix` patches a copy of Dux, used only with Umbriel, to show
+their global numbers instead. Dux changed the patched code in December 2026, so Dux
+doesn't build with Umbriel until that patch is updated.
 
 Known translation differences:
 
@@ -125,12 +128,33 @@ The compound actions have lightweight, offline checks:
 python3 -B scripts/test-umbriel-helpers.py
 ```
 
-The compositor patch has an isolated two-output headless integration check
-(pass the patched compositor and a `foot` executable):
+## Chariot
+
+### One-time upgrade to PostgreSQL 17
+
+Do this if `/mnt/data/services/gitea-postgresql-17/PG_VERSION` doesn't exist on
+chariot yet. Don't use `nixos-rebuild switch` (or `nx-switch`) before that:
+PostgreSQL and Gitea would stay stopped.
+
+`~/chariot-postgres-17.sh` is not part of this repository. It backs up Gitea and the
+media services, moves Gitea's database over and restarts into the new system. The
+`--option` lines are only needed this once, because the caches they name come with
+the new configuration. Without them, chariot compiles Ollama itself.
 
 ```sh
-python3 -B scripts/test-umbriel-output-direction.py /path/to/umbriel /path/to/foot
+sudo nixos-rebuild build --flake .#chariot \
+  --option extra-substituters "https://cache.nixos-cuda.org https://nix-community.cachix.org" \
+  --option extra-trusted-public-keys "cache.nixos-cuda.org:74DUi4Ye579gUqzH4ziL9IyiJBlDpMRn9MBN8oNan9M= nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
+sudo bash ~/chariot-postgres-17.sh ./result
 ```
+
+Delete the `result` link once chariot has restarted. Otherwise it keeps this build
+on disk for good.
+
+### Alerts
+
+Chariot sends a notification when a disk or a backup fails. The one-time setup is at
+the top of `hosts/chariot/alerts.nix`.
 
 ## Magician (macOS)
 
@@ -162,9 +186,8 @@ nix build --no-link .#darwinConfigurations.magician.system
 sudo nix run --inputs-from . nix-darwin#darwin-rebuild -- switch --flake .#magician
 ```
 
-Run these on Magician. New configuration files must be tracked by Git for Git
-flake references to include them. If activation reports conflicting system files,
-inspect and back up those specific files before following its migration advice.
+Run these on Magician. If activation reports conflicting system files, inspect and
+back up those specific files before following its migration advice.
 Home Manager backs up conflicting user files with a `.backup` suffix and does not
 overwrite existing backups.
 
@@ -420,12 +443,6 @@ the native screenshot shortcut through System Settings if removing Karabiner.
 Removing Nix declarations alone does not reset macOS preferences or uninstall
 Homebrew apps because cleanup is disabled.
 
-Run the generated-rule checks without installing or activating applications:
-
-```sh
-python3 scripts/test-magician-input.py
-```
-
 ### Verification and recovery
 
 Check Spotlight app discovery, CommitMono, Fish/tmux, left-Option tmux bindings,
@@ -436,17 +453,15 @@ monitors, sending a window/workspace to the other monitor, GUI Ctrl+V versus
 terminal Ctrl+V/Ctrl+Shift+V, Ctrl+Backspace, terminal Ctrl+C/tmux keys, and
 **á À â ã õ ç Ç** in a browser and Ghostty. Test the built-in modifier swaps,
 including Fn detection/fallback, and confirm an external keyboard retains its
-modifier layout. Test word/line/
-document navigation and Shift-selection in a GUI text field, and verify that
-terminal Ctrl-arrow reaches the shell/TUI without opening Mission Control/App
-Exposé or changing native desktops.
+modifier layout. Test word/line/document navigation and Shift-selection in a GUI
+text field, and verify that terminal Ctrl-arrow reaches the shell/TUI without
+opening Mission Control/App Exposé or changing native desktops.
+
 Check a single Cmd+Backspace closes only one disposable window, that holding
 the key does not close more, and that floating toggles both ways on the same
 window. Also check force-tile and a pending Compose prefix followed by a WM
-shortcut. These destructive/window-changing checks are manual, not part of the
-automated test suite. Check
-docking/undocking and native fullscreen on one display while the other remains
-usable. Personal sync/VPN and gaming services are not enabled.
+shortcut. Check docking/undocking and native fullscreen on one display while the
+other remains usable. Personal sync/VPN and gaming services are not enabled.
 
 Use `darwin-rebuild --help` for generation/rollback commands. An older Nix
 generation does **not** undo every macOS preference or restore Homebrew app
@@ -472,11 +487,14 @@ the installed `home-manager` command:
 home-manager switch --flake .#hermit
 ```
 
-# Hosts
+Home Manager can't set up the nix-community cache here, as the other hosts do in
+`modules/shared/nix-community-cache.nix`. To download the Neovim nightly build
+instead of compiling it, add these to either command:
 
-| Host       | Configuration                                | Description       |
-| ---------- | -------------------------------------------- | ----------------- |
-| `tower`    | NixOS                                        | Main desktop      |
-| `chariot`  | NixOS                                        | Home server       |
-| `magician` | nix-darwin + Home Manager (`aarch64-darwin`) | macOS work laptop |
-| `hermit`   | Home Manager (`x86_64-linux`)                | Headless VM       |
+```sh
+--option extra-substituters https://nix-community.cachix.org \
+--option extra-trusted-public-keys nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs=
+```
+
+A multi-user Nix ignores them unless you are a trusted user. In that case, put both
+settings in `/etc/nix/nix.conf`.

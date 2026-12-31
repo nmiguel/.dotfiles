@@ -336,6 +336,31 @@ in
     };
   };
 
+  # Transcode on the RTX 3060. Without `forceEncodingConfig` this only applies to
+  # a new Jellyfin; with it, changes on the dashboard's transcoding page are
+  # overwritten at the next start.
+  services.jellyfin = {
+    forceEncodingConfig = true;
+    hardwareAcceleration = {
+      enable = true;
+      type = "nvenc";
+      device = "/dev/nvidia0";
+    };
+    transcoding = {
+      enableHardwareEncoding = true;
+      # What the GPU decodes; the CPU takes the rest.
+      hardwareDecodingCodecs = {
+        av1 = true;
+        h264 = true;
+        hevc = true;
+        hevc10bit = true;
+        vc1 = true;
+        vp8 = true;
+        vp9 = true;
+      };
+    };
+  };
+
   services.gitea = {
     enable = true;
     package = pkgs.gitea;
@@ -394,7 +419,6 @@ in
       };
       security = {
         REVERSE_PROXY_LIMIT = 1;
-        REVERSE_PROXY_TRUSTED_PROXIES = "*";
         PASSWORD_HASH_ALGO = "pbkdf2";
       };
       service = {
@@ -411,7 +435,8 @@ in
       };
       openid = {
         ENABLE_OPENID_SIGNIN = true;
-        ENABLE_OPENID_SIGNUP = true;
+        # DISABLE_REGISTRATION does not cover sign-ups through OpenID.
+        ENABLE_OPENID_SIGNUP = false;
       };
       "repository.pull-request".DEFAULT_MERGE_STYLE = "merge";
       "repository.signing".DEFAULT_TRUST_MODEL = "committer";
@@ -622,6 +647,11 @@ in
       after = [ persistentDirectoriesService ];
       requires = [ persistentDirectoriesService ];
       unitConfig = mediaUnitConfig;
+      # NVENC also needs these; the module only allows /dev/nvidia0.
+      serviceConfig.DeviceAllow = [
+        "char-nvidiactl rw"
+        "char-nvidia-uvm rw"
+      ];
     };
     seerr = {
       after = [ persistentDirectoriesService ];

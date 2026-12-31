@@ -90,7 +90,6 @@ in
         gnome-themes-extra
         google-chrome
         imv
-        localsend
         logiops
         mousepad
         mpv

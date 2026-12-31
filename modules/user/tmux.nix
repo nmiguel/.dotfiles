@@ -109,70 +109,70 @@ in
 
       extraConfig = # conf
         ''
-        # Terminal and session behavior.
-        set -ga terminal-overrides ',xterm-256color:Tc'
-        set -g renumber-windows on
-        set -g set-clipboard on
-        set -g status-keys emacs
+          # Terminal and session behavior.
+          set -ga terminal-overrides ',xterm-256color:Tc'
+          set -g renumber-windows on
+          set -g set-clipboard on
+          set -g status-keys emacs
 
-        # Window and pane navigation.
-        bind -n M-n new-window
-        bind -n M-h previous-window
-        bind -n M-l next-window
-        bind -n M-d confirm-before -p "kill-pane #W? (y/n)" kill-pane
-        bind -n M-x split-window -v
-        bind -n M-v split-window -h
-        bind -n M-j select-pane -t :.+
-        bind -n M-k select-pane -t :.-
-        bind -n M-g new-window '${sessionizer}'
-        bind-key b new-session -A -s bosana-manager -n manager 'exec nvim -c "Bosana --manager"'
+          # Window and pane navigation.
+          bind -n M-n new-window
+          bind -n M-h previous-window
+          bind -n M-l next-window
+          bind -n M-d confirm-before -p "kill-pane #W? (y/n)" kill-pane
+          bind -n M-x split-window -v
+          bind -n M-v split-window -h
+          bind -n M-j select-pane -t :.+
+          bind -n M-k select-pane -t :.-
+          bind -n M-g new-window '${sessionizer}'
+          bind-key b new-session -A -s bosana-manager -n manager 'exec nvim -c "Bosana --manager"'
 
-        bind r source-file '${tmuxConfig}' \; display-message "Reloaded tmux configuration"
+          bind r source-file '${tmuxConfig}' \; display-message "Reloaded tmux configuration"
 
-        # Copy mode and clipboard integration.
-        bind -T copy-mode-vi v send -X begin-selection
-        bind -T copy-mode-vi y send -X copy-pipe-and-cancel '${copyCommand}'
-        bind -T copy-mode-vi MouseDragEnd1Pane send -X copy-pipe-and-cancel '${copyCommand}'
-        bind P paste-buffer
+          # Copy mode and clipboard integration.
+          bind -T copy-mode-vi v send -X begin-selection
+          bind -T copy-mode-vi y send -X copy-pipe-and-cancel '${copyCommand}'
+          bind -T copy-mode-vi MouseDragEnd1Pane send -X copy-pipe-and-cancel '${copyCommand}'
+          bind P paste-buffer
 
-        # Select a command and its output using the fish prompt marker.
-        bind -n S-M-up {
-          copy-mode
-          send -X clear-selection
-          send -X start-of-line
-          send -X cursor-up
-          send -X cursor-up
-          send -X start-of-line
-          send -X start-of-line
+          # Select a command and its output using the fish prompt marker.
+          bind -n S-M-up {
+            copy-mode
+            send -X clear-selection
+            send -X start-of-line
+            send -X cursor-up
+            send -X cursor-up
+            send -X start-of-line
+            send -X start-of-line
 
-          if -F "#{m:*❯,#{copy_cursor_line}}" {
-            send -X search-forward-text "❯"
-            send -X stop-selection
-            send -X -N 2 cursor-right
-            send -X begin-selection
-            send -X end-of-line
-            send -X end-of-line
-            if "#{m:*❯,#{copy_cursor_line}}" {
-              send -X cursor-left
-              send -X cursor-up
-              send -X cursor-up
+            if -F "#{m:*❯,#{copy_cursor_line}}" {
+              send -X search-forward-text "❯"
+              send -X stop-selection
+              send -X -N 2 cursor-right
+              send -X begin-selection
+              send -X end-of-line
+              send -X end-of-line
+              if "#{m:*❯,#{copy_cursor_line}}" {
+                send -X cursor-left
+                send -X cursor-up
+                send -X cursor-up
+              }
+            } {
+              send -X end-of-line
+              send -X end-of-line
+              send -X begin-selection
+              send -X search-backward-text "❯"
+              send -X stop-selection
             }
-          } {
-            send -X end-of-line
-            send -X end-of-line
-            send -X begin-selection
-            send -X search-backward-text "❯"
-            send -X stop-selection
           }
-        }
 
-        # Override plugin styles after loading: transparent background, no underline.
-        set -g window-status-current-style 'none'
-        set -g status-style 'bg=terminal'
+          # Override plugin styles after loading: transparent background, no underline.
+          set -g window-status-current-style 'none'
+          set -g status-style 'bg=terminal'
 
-        set -g automatic-rename-format '#{?#{m:*claude*,#{pane_current_command}},#{=/28/…:pane_title},#{pane_current_command}}'
+          set -g automatic-rename-format '#{?#{m:*claude*,#{pane_current_command}},#{=/28/…:pane_title},#{pane_current_command}}'
 
-      '';
+        '';
     };
   };
 }

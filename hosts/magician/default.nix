@@ -5,6 +5,8 @@
     ./configuration.nix
     ./defaults.nix
     ./apps.nix
+
+    ../../modules/shared/nix-community-cache.nix
   ];
 
   home-manager = {

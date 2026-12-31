@@ -51,6 +51,10 @@ in
     # Trash and sftp://, smb://, WebDAV locations.
     services.gvfs.enable = true;
 
+    # Home Manager loads dconf settings at boot, before anyone logs in. That
+    # starts GVfs, whose FUSE mount is then left behind as a dead ~/.gvfs.
+    systemd.services.home-manager-nomig.environment.GVFS_DISABLE_FUSE = "1";
+
     nix.settings = {
       extra-substituters = [ "https://noctalia.cachix.org" ];
       extra-trusted-public-keys = [

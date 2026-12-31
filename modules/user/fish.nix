@@ -96,8 +96,9 @@ in
         ff = "fzf --preview 'bat --style=numbers --color=always {}'";
         sudo = # fish
           ''
-            if functions -q $argv[1]
-              set argv fish -c "$argv"
+            # Escaped, so a file name in the arguments can never run as code.
+            if functions -q -- $argv[1]
+              set argv fish -c (string escape -- $argv | string join ' ')
             end
             command sudo $argv
           '';

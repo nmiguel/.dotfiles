@@ -1,5 +1,5 @@
-# Pure input data shared by the Home Manager deployment, native screenshots,
-# and scripts/test-magician-input.py. Homebrew owns both applications.
+# Pure input data shared by the Home Manager deployment and native screenshots.
+# Homebrew owns both applications.
 { lib }:
 let
   workspaces = map toString (lib.range 1 10);
