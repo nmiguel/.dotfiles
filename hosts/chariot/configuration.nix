@@ -13,17 +13,6 @@ let
   driveHost = "drive.getthybearings.xyz";
   jellyfinHost = "jellyfin.getthybearings.xyz";
   jellyseerrHost = "jellyseerr.getthybearings.xyz";
-  # These share the Tailscale service `media`. Caddy serves them on a port of their
-  # own because it picks sites by name: on port 443, anyone who can reach Jellyfin
-  # could open them too, and Bazarr and Transmission have no login.
-  mediaAdminPort = 8443;
-  mediaAdminApps = {
-    "radarr.getthybearings.xyz" = 7878;
-    "sonarr.getthybearings.xyz" = 8989;
-    "bazarr.getthybearings.xyz" = 6767;
-    "prowlarr.getthybearings.xyz" = 9696;
-    "transmission.getthybearings.xyz" = 9091;
-  };
   tailscaleAuthKey = config.sops.secrets."chariot/tailscale-auth-key".path;
   tailscaleStateDir = "${dataRoot}/services/tailscale";
   sshHostKeyFiles = [
@@ -247,8 +236,10 @@ in
     };
   };
 
-  # Tailscale Services give every application a stable MagicDNS name and
+  # Tailscale Services give applications a stable MagicDNS name and
   # tailnet-only HTTPS endpoint while keeping the real listeners local.
+  # Radarr, Sonarr, Bazarr, Prowlarr and Transmission are left out on purpose:
+  # only the local network may reach them, through the firewall rules above.
   services.tailscale = {
     enable = true;
     openFirewall = true;
@@ -275,10 +266,6 @@ in
           advertised = true;
           endpoints."tcp:443" = "tcp://127.0.0.1:443";
         };
-        media = {
-          advertised = true;
-          endpoints."tcp:443" = "tcp://127.0.0.1:${toString mediaAdminPort}";
-        };
         printer = {
           advertised = true;
           endpoints."tcp:631" = "tcp://127.0.0.1:631";
@@ -293,15 +280,12 @@ in
     defaults.email = "nmiguel123@gmail.com";
     certs =
       lib.genAttrs
-        (
-          [
-            driveHost
-            gitHost
-            jellyfinHost
-            jellyseerrHost
-          ]
-          ++ lib.attrNames mediaAdminApps
-        )
+        [
+          driveHost
+          gitHost
+          jellyfinHost
+          jellyseerrHost
+        ]
         (_host: {
           dnsProvider = "cloudflare";
           credentialFiles.CF_DNS_API_TOKEN_FILE = cloudflareDnsToken;
@@ -346,17 +330,7 @@ in
           reverse_proxy 127.0.0.1:5055
         '';
       };
-    }
-    // lib.mapAttrs' (
-      host: port:
-      lib.nameValuePair "${host}:${toString mediaAdminPort}" {
-        listenAddresses = [ "127.0.0.1" ];
-        useACMEHost = host;
-        extraConfig = ''
-          reverse_proxy 127.0.0.1:${toString port}
-        '';
-      }
-    ) mediaAdminApps;
+    };
   };
 
   # Transcode on the RTX 3060. Without `forceEncodingConfig` this only applies to

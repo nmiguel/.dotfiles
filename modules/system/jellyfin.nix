@@ -195,8 +195,7 @@ in
         ratio-limit = 2.0;
         idle-seeding-limit-enabled = true;
         idle-seeding-limit = 60;
-        # The host firewall controls remote ingress; Tailscale's reverse proxy
-        # continues to reach this listener over loopback.
+        # The host firewall controls remote ingress.
         rpc-bind-address = "0.0.0.0";
         rpc-whitelist-enabled = false;
         rpc-host-whitelist-enabled = false;
