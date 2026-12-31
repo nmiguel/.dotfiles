@@ -13,6 +13,17 @@ let
   driveHost = "drive.getthybearings.xyz";
   jellyfinHost = "jellyfin.getthybearings.xyz";
   jellyseerrHost = "jellyseerr.getthybearings.xyz";
+  # These share the Tailscale service `media`. Caddy serves them on a port of their
+  # own because it picks sites by name: on port 443, anyone who can reach Jellyfin
+  # could open them too, and Bazarr and Transmission have no login.
+  mediaAdminPort = 8443;
+  mediaAdminApps = {
+    "radarr.getthybearings.xyz" = 7878;
+    "sonarr.getthybearings.xyz" = 8989;
+    "bazarr.getthybearings.xyz" = 6767;
+    "prowlarr.getthybearings.xyz" = 9696;
+    "transmission.getthybearings.xyz" = 9091;
+  };
   tailscaleAuthKey = config.sops.secrets."chariot/tailscale-auth-key".path;
   tailscaleStateDir = "${dataRoot}/services/tailscale";
   sshHostKeyFiles = [
@@ -264,11 +275,10 @@ in
           advertised = true;
           endpoints."tcp:443" = "tcp://127.0.0.1:443";
         };
-        radarr.endpoints."tcp:443" = "http://127.0.0.1:7878";
-        sonarr.endpoints."tcp:443" = "http://127.0.0.1:8989";
-        bazarr.endpoints."tcp:443" = "http://127.0.0.1:6767";
-        prowlarr.endpoints."tcp:443" = "http://127.0.0.1:9696";
-        transmission.endpoints."tcp:443" = "http://127.0.0.1:9091";
+        media = {
+          advertised = true;
+          endpoints."tcp:443" = "tcp://127.0.0.1:${toString mediaAdminPort}";
+        };
         printer = {
           advertised = true;
           endpoints."tcp:631" = "tcp://127.0.0.1:631";
@@ -283,12 +293,15 @@ in
     defaults.email = "nmiguel123@gmail.com";
     certs =
       lib.genAttrs
-        [
-          driveHost
-          gitHost
-          jellyfinHost
-          jellyseerrHost
-        ]
+        (
+          [
+            driveHost
+            gitHost
+            jellyfinHost
+            jellyseerrHost
+          ]
+          ++ lib.attrNames mediaAdminApps
+        )
         (_host: {
           dnsProvider = "cloudflare";
           credentialFiles.CF_DNS_API_TOKEN_FILE = cloudflareDnsToken;
@@ -333,7 +346,17 @@ in
           reverse_proxy 127.0.0.1:5055
         '';
       };
-    };
+    }
+    // lib.mapAttrs' (
+      host: port:
+      lib.nameValuePair "${host}:${toString mediaAdminPort}" {
+        listenAddresses = [ "127.0.0.1" ];
+        useACMEHost = host;
+        extraConfig = ''
+          reverse_proxy 127.0.0.1:${toString port}
+        '';
+      }
+    ) mediaAdminApps;
   };
 
   # Transcode on the RTX 3060. Without `forceEncodingConfig` this only applies to
@@ -615,6 +638,9 @@ in
       after = [ persistentDirectoriesService ];
       requires = [ persistentDirectoriesService ];
       unitConfig.RequiresMountsFor = dataRoot;
+      # Tailscale remembers the previous settings and refuses to change the type of
+      # a port, such as from http to tcp. Start from an empty configuration instead.
+      serviceConfig.ExecStartPre = "${lib.getExe config.services.tailscale.package} serve reset";
     };
     gitea = {
       after = [ persistentDirectoriesService ];
