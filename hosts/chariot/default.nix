@@ -8,6 +8,7 @@
     ./alerts.nix
 
     ../../modules/system
+    ../../modules/shared/nix-cleanup.nix
     ../../modules/shared/nix-community-cache.nix
 
     inputs.sops-nix.nixosModules.sops

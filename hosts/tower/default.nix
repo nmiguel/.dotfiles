@@ -16,6 +16,7 @@
     # Auto-imports every feature module under modules/system.
     ../../modules/system
 
+    ../../modules/shared/nix-cleanup.nix
     ../../modules/shared/nix-community-cache.nix
   ];
 
